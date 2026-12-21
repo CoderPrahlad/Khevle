@@ -1,0 +1,108 @@
+:root {
+  --club-nav-height: 70px;
+}
+
+.club-nav {
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: var(--safe-bottom);
+  background: linear-gradient(transparent var(--club-nav-height), #050a30 var(--club-nav-height));
+  font: 13px/16px Arial, sans-serif;
+  container-type: inline-size;
+}
+
+.club-nav-surface {
+  position: absolute;
+  width: 100%;
+  height: var(--club-nav-height);
+  pointer-events: none;
+}
+
+.club-nav-links {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr 1fr 1fr;
+  padding-inline: 1.5%;
+  height: var(--club-nav-height);
+}
+
+.club-nav-links a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 5px;
+  gap: 4px;
+  color: #83a7cd;
+  font-size: clamp(11px, 3.3cqw, 13px);
+}
+
+.club-nav-links a[aria-current] {
+  color: #fff;
+  font-weight: bold;
+}
+
+.club-nav-links img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  opacity: .65;
+  transition: transform .18s, opacity .18s;
+}
+
+.club-nav-links a:is([aria-current], :focus-visible, :hover) img {
+  opacity: 1;
+}
+
+.club-nav-links a:active img {
+  transform: scale(.91);
+}
+
+.club-promotion::before {
+  content: '';
+  position: absolute;
+  bottom: 33px;
+  height: 12px;
+  width: 81%;
+  border-radius: 50%;
+  box-shadow: inset 0 -2px 3px #65d9ff, 0 0 6px #188aff;
+}
+
+.club-nav-links .club-promotion img {
+  position: absolute;
+  bottom: 33px;
+  width: clamp(70px, 21cqw, 84px);
+  height: 66px;
+  object-position: center bottom;
+  opacity: 1;
+  filter: drop-shadow(0 2px 4px #138fffaa);
+  animation: club-gem-float 3s ease-in-out infinite;
+}
+
+.club-promotion span {
+  position: relative;
+  width: 91%;
+  height: 35px;
+  padding-top: 7px;
+  border-top: 1px solid #459dff;
+  border-radius: 0 0 22px 22px;
+  background: linear-gradient(120deg, #1342af, #164cde 51%, #0f3387);
+  box-shadow: inset 0 2px 5px #48a4ff33;
+  font-size: clamp(12px, 3.6cqw, 14px);
+  font-weight: bold;
+  text-align: center;
+  color: white;
+}
+
+.club-promotion[aria-current] span {
+  background: linear-gradient(120deg, #0b56da, #1979ff 51%, #1243ba);
+}
+
+@keyframes club-gem-float {
+  50% { translate: 0 -3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .club-nav-links .club-promotion img { animation: none; }
+  .club-nav-links img { transition: none; }
+}

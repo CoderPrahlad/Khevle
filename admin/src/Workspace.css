@@ -1,0 +1,63 @@
+body {margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif}
+main.admin-signin {background:radial-gradient(ellipse at 25% 0%,#16467777,transparent 64%),radial-gradient(ellipse at 90% 90%,#4339a050,transparent 60%),#070e20}
+main.admin-signin .admin-login-card {background:linear-gradient(155deg,#17294a,#0e1831);border-color:#34486a;border-radius:24px;padding-block:40px}
+main.admin-signin .admin-login-card:before {background:linear-gradient(100deg,#4fe0ce,#468cf9,#9875ff)}
+main.admin-signin h1 {margin:28px 0 5px}
+.login-caption {margin:0 0 28px;color:#a5b9dc}
+.admin-login-card .remember {display:flex;align-items:center;gap:9px;margin:16px 0}
+.admin-signin .remember input {width:16px;height:16px;margin:0;accent-color:#4182ec}
+.admin-signin form[aria-busy=true] button[type=submit]:before {content:'';display:inline-block;width:13px;height:13px;border:2px solid #fff6;border-top-color:white;border-radius:50%;animation:spin .75s linear infinite;margin-right:10px}
+@keyframes spin {to{transform:rotate(360deg)}}
+body .dashboard {--edge:#263656;--panel:#101e38;background:#080f20;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+body .dashboard aside {background:linear-gradient(#11203c,#0d172d);padding:16px 10px}
+body .dashboard aside small {margin:18px 10px 6px;color:#92aaca}
+body .dashboard aside button {align-items:center;justify-content:flex-start;gap:10px;padding:7px 10px;font-size:13px}
+body .dashboard aside button span {margin-left:auto}
+body .dashboard aside button[aria-current] {background:linear-gradient(100deg,#205fc3,#1e4076);border-color:#3878d4;box-shadow:inset 3px 0 #67e8f9}
+body .dashboard header {background:#0f1b32;min-height:62px}
+body .dashboard .surface,body .dashboard .content-admin {background:linear-gradient(122deg,#142440,#0e1931);box-shadow:0 5px 15px #0001}
+body .dashboard .stat-grid article {padding:14px;border-radius:12px}
+body .dashboard button,body .dashboard input,body .dashboard select {transition:border-color .15s,background-color .15s}
+body .dashboard :focus-visible {outline:2px solid #62d3ff;outline-offset:2px}
+body .dashboard button.danger {color:#ffc3d2;background:#46243b;border-color:#924258}
+body .dashboard [data-viewer=true] :disabled {opacity:.72;cursor:not-allowed;filter:saturate(.55)}
+body .dashboard table th {background:#172c4b;color:#b2c7ea}
+.dashboard .write-controls {border:0;margin:0;padding:0;min-width:0}
+.profile-menu {position:relative;flex:none}
+.profile-menu summary {list-style:none;display:grid;place-items:center;cursor:pointer;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#315dcc,#206f87);border:1px solid #659cef}
+.profile-menu summary img {width:100%;border-radius:50%}
+.profile-menu>div {position:absolute;top:44px;right:0;width:210px;display:grid;gap:5px;padding:10px;background:#122141;box-shadow:0 14px 35px #0007;border:1px solid #395680;border-radius:14px}
+.profile-menu strong {padding:8px;overflow-wrap:anywhere}
+.dashboard .profile-menu button {text-align:left;background:transparent;border:0}
+.dashboard .profile-menu button:hover {background:#234479}
+.account-card {max-width:680px}
+.account-card label {display:grid;gap:6px;margin:16px 0}
+.account-card input {width:100%;min-width:0}
+.account-card article,.sandbox form,.sandbox fieldset {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.account-card article,.sandbox form {border-top:1px solid var(--edge);padding:12px 0;justify-content:space-between}
+.account-card article div {flex:1;min-width:160px}
+.account-card small,.sandbox small,.recent small {display:block;color:#94acce;font-size:12px;font-weight:400}
+.recent h3 {display:flex;align-items:center;justify-content:space-between}
+.recent article {display:grid;grid-template-columns:145px minmax(0,1fr) 132px 112px;gap:12px;align-items:center;border-top:1px solid var(--edge);padding:10px 2px;font-size:13px}
+.recent article b {display:flex;gap:9px;align-items:center;color:#9cc7ff}
+.recent article b svg {background:#234271;padding:6px;border-radius:9px;width:30px;height:30px}
+.recent article span {justify-self:end}
+.recent article small:first-letter {text-transform:uppercase}
+.recent .success,.recent .registered,.recent .recorded {background:#123e3e;color:#83e7cd}
+.recent .failed {background:#51213a;color:#ffb0c4}
+@media(max-width:680px){
+ .recent article {grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .recent article span {grid-column:2;grid-row:1}
+ .recent article time {text-align:right}
+ .dashboard .sandbox input {width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .dash-page {animation:panel-in .16s ease-out}
+ @keyframes panel-in {from{opacity:.6;transform:translateY(3px)}}
+}
+.dashboard .content-list>div {flex-wrap:wrap}
+.dashboard .content-list>div>span:first-child,.dashboard .content-list>div>div:first-child {flex:1 1 180px;min-width:0}
+.dashboard .content-list details[open] {flex-basis:100%;order:2}
+.dashboard .content-list summary {color:#99cbff}
+.dashboard .account-card .write-controls button {margin-top:12px}
+@media(max-width:580px){body .dashboard .dash-main header {padding-inline:8px}}

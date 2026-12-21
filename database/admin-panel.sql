@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS admin_profiles (
+ admin_id INT UNSIGNED PRIMARY KEY REFERENCES admins(id),
+ mobile VARCHAR(16), photo MEDIUMTEXT, deleted_at DATETIME NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS admin_sessions (
+ id CHAR(36) PRIMARY KEY, admin_id INT UNSIGNED NOT NULL,
+ version INT UNSIGNED NOT NULL, started_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+ expires_at DATETIME NOT NULL, device VARCHAR(180),
+ INDEX (admin_id,expires_at), FOREIGN KEY (admin_id) REFERENCES admins(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS admin_test_rounds (
+ game VARCHAR(16) NOT NULL, closes BIGINT UNSIGNED NOT NULL,
+ preset VARCHAR(32), result VARCHAR(32), overridden BOOLEAN DEFAULT FALSE,
+ PRIMARY KEY (game,closes)
+) ENGINE=InnoDB;

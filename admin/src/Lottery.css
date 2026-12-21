@@ -1,0 +1,522 @@
+.lottery-page {
+  --line: #304261;
+  --muted: #acbfda;
+  --mint: #64e5c2;
+  min-width: 0;
+  container-type: inline-size;
+  color: #eef5ff;
+  font-variant-numeric: tabular-nums;
+}
+.lottery-page > h2 { margin: 0 0 16px; font-size: 23px; letter-spacing: -.5px; }
+.lottery-page .round-games {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 5px;
+  padding: 5px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: #101e35;
+}
+.lottery-page .round-games button, .lottery-page .round-tools button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  min-height: 40px;
+}
+.lottery-page .round-games button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  min-width: 0;
+  padding: 9px 4px;
+}
+.lottery-page .round-games button:hover { background: #203555; color: white; }
+.lottery-page .round-games button[aria-pressed=true] {
+  background: linear-gradient(110deg,#265fc7,#464dbd);
+  border-color: #789ff7;
+  box-shadow: 0 4px 14px #040d2438;
+  color: white;
+}
+.lottery-page :is(button,select,input):focus-visible { outline: 2px solid #85e3ff; outline-offset: 2px; }
+.lottery-monitor { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; margin-top: 16px; }
+.lottery-page .lottery-monitor .surface, .round-overview {
+  min-width: 0;
+  margin: 0;
+  padding: 20px;
+  background: #13233e;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 8px 20px #03091930;
+}
+.lottery-monitor .surface h3 { margin: 0 0 12px; font-size: 17px; color: #f2f6ff; }
+.lottery-page .round-overview { padding: 0; overflow: hidden; border-color: #3b547b; }
+.round-loading { padding: 28px; color: var(--muted); }
+.round-summary {
+  display: grid;
+  grid-template-columns: 1.3fr 1.2fr 1fr .83fr;
+  background: radial-gradient(ellipse at 0 0,#24498a88,transparent 50%),linear-gradient(115deg,#142b50,#122038);
+  padding: 24px 0;
+}
+.round-summary > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 clamp(16px,2cqw,32px);
+}
+.round-summary > div + div { border-left: 1px solid #ffffff20; }
+.round-summary small, .round-meta { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.round-meta { flex-wrap: wrap; margin-bottom: 5px; color: #e1edff; }
+.round-meta span { color: #ffcf84; background: #f1b6471c; font-size: 11px; padding: 4px 9px; border-radius: 24px; }
+.round-meta .round-live { color: var(--mint); background: #17d5ac1f; }
+.round-live::before { content: ''; display: inline-block; width: 6px; height: 6px; background: currentColor; border-radius: 50%; margin: 0 6px 1px 0; }
+.round-identity h2 { margin: -5px 0 0; font-size: clamp(18px,2cqw,26px); letter-spacing: .02em; overflow-wrap: anywhere; color: white; }
+.round-schedule > div { position: relative; padding-left: 17px; }
+.round-schedule > div::before { content: ''; width: 7px; height: 7px; position: absolute; left: 0; top: 5px; border-radius: 50%; background: #7aaaff; }
+.round-schedule > div:first-child::after { content: ''; position: absolute; top: 15px; bottom: -11px; left: 3px; border-left: 1px dashed #6982a9; }
+.round-schedule > div:last-child::before { background: var(--mint); }
+.round-schedule b { display: block; margin-top: 3px; font-size: 13px; }
+.round-summary strong { font-size: clamp(24px,3cqw,38px); line-height: 1.15; overflow-wrap: anywhere; }
+.round-summary strong[role=timer] { color: var(--mint); }
+.round-summary svg { color: #8db8ff; flex-shrink: 0; }
+.lottery-page .round-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 13px 20px;
+  background: #0f1d33;
+  border-top: 1px solid var(--line);
+}
+.lottery-page .round-tools label { display:flex; gap:12px; align-items:center; color:var(--muted); font-weight:600; }
+.lottery-page .round-tools select { min-width: 128px; margin:0; }
+.lottery-page .round-tools small { margin-left:auto; color:var(--muted); }
+.lottery-page .round-tools button[aria-pressed=true] { background:#10403f; border-color:#28756a; color:#80f1d3; }
+.round-job {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #aeb5d1;
+  padding: 0 4px;
+}
+
+.round-controls summary {
+  font-weight: 700;
+  cursor: pointer;
+  color: #e8e9ff;
+}
+
+.lottery-monitor .round-controls {
+  overflow: hidden;
+  border: 1px solid #4b5278;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at top right, #5651a733, transparent 34%),
+    linear-gradient(145deg, #303553, #292d49);
+  box-shadow: 0 16px 36px #080c2538;
+  padding: 18px;
+}
+
+.round-controls fieldset {
+  border: none;
+  padding: 17px 0 0;
+  min-width: 0;
+}
+
+.round-controls input[type=text] {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  max-width: 590px;
+}
+
+.round-controls input[type=checkbox] {
+  width: auto;
+  accent-color: #7771ed;
+}
+
+.round-controls label {
+  margin-right: 10px;
+}
+
+.round-choice-picker {
+  margin: 14px 0 4px;
+  padding: 16px;
+  border: 1px solid #555c82;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at top right, #7a68db22, transparent 30%),
+    linear-gradient(145deg, #343958, #292d49);
+  box-shadow: inset 0 1px 0 #ffffff08, 0 10px 24px #090d251f;
+}
+
+.round-choice-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 13px;
+}
+
+.round-choice-heading > span {
+  display: block;
+  color: #eef0ff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .2px;
+  text-transform: uppercase;
+}
+
+.round-choice-heading small {
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #4a4f70;
+  color: #bfc5df;
+  border: 1px solid #62698d;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.round-choice-label {
+  margin: 12px 0 8px;
+  color: #8f98b9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.round-choice-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.round-choice-chips button {
+  min-width: 78px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #414766, #353a5b);
+  border: 1px solid #606890;
+  color: #f1f2ff;
+  font-size: 12px;
+  font-weight: 750;
+  box-shadow: inset 0 1px 0 #ffffff0a;
+  transition: all .16s ease;
+}
+
+.round-choice-chips button:hover {
+  background: #5d57c9;
+  border-color: #8985f4;
+  transform: translateY(-1px);
+  box-shadow: 0 7px 15px #35389a44;
+}
+
+.round-choice-chips button.active-choice {
+  background: linear-gradient(135deg, #6263df, #4c84e8);
+  border-color: #a0a5ff;
+  color: #fff;
+  box-shadow: 0 7px 18px #5960df55;
+}
+
+.round-choice-chips .round-number-grid {
+  flex: 0 0 100%;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 56px));
+  gap: 10px;
+  margin: 3px 0 9px;
+}
+.round-choice-chips .round-number-grid button {
+  --ball: #da3756;
+  --edge: var(--ball);
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #ffffff50;
+  background: linear-gradient(135deg, var(--ball) 49%, var(--edge) 51%);
+  box-shadow: inset 0 3px 4px #ffffff50, inset 0 -4px 5px #0002, 0 3px 6px #07112644;
+}
+.round-choice-chips .round-number-grid button[data-odd=true] { --ball: #099563; }
+.round-choice-chips .round-number-grid button:is([data-digit="0"],[data-digit="5"]) { --edge: #9541ee; }
+.round-number-grid button span {
+  display: grid;
+  place-items: center;
+  width: 68%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(white,#edf1fa);
+  color: #152341;
+  font: 800 19px/1 system-ui;
+}
+.round-choice-chips .round-number-grid button[aria-pressed=true] {
+  outline: 2px solid #a9f4ff;
+  outline-offset: 3px;
+  box-shadow: 0 0 15px #56ceff80;
+}
+.round-number-grid button[aria-pressed=true]::after {
+  content: "✓";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 17px;
+  border-radius: 50%;
+  background: #b3f6ff;
+  color: #10254b;
+  font: bold 12px/17px system-ui;
+}
+.round-choice-chips .round-number-grid button:focus-visible { outline: 3px dashed white; outline-offset: 3px; }
+.round-choice-picker { container-type: inline-size; }
+@container (max-width: 540px) {
+  .round-choice-chips .round-number-grid { grid-template-columns: repeat(5,minmax(0,54px)); }
+}
+.round-result-controls {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #4a5072;
+}
+
+.round-result-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.round-result-values label {
+  display: flex;
+  flex-direction: column;
+  min-width: 82px;
+  color: #bcc3dd;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .35px;
+}
+
+.round-result-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.round-choice-picker select,
+.round-controls select {
+  min-width: 72px;
+  min-height: 38px;
+  margin-top: 6px;
+  border-radius: 8px;
+  background: #242943;
+  border: 1px solid #596087;
+  color: #f4f5ff;
+}
+
+.live-bets-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.live-bets-heading h3 {
+  margin-bottom: 4px !important;
+}
+
+.live-bets-heading small {
+  color: #9fa6c7;
+}
+
+.live-bets-heading > strong {
+  padding: 8px 11px;
+  border-radius: 999px;
+  background: #3b4163;
+  color: #9af07d;
+  border: 1px solid #59618a;
+}
+
+.empty-state {
+  margin: 8px 0 0;
+  padding: 18px;
+  text-align: center;
+  border: 1px dashed #525977;
+  border-radius: 10px;
+  color: #adb4d1;
+  background: #292d49;
+}
+
+.live-bets-table td:first-child {
+  min-width: 120px;
+}
+
+.live-bets-table td:first-child b,
+.live-bets-table td:first-child small {
+  display: block;
+}
+
+.live-bets-table td:first-child small {
+  margin-top: 3px;
+  color: #9fa6c7;
+}
+
+.live-bets-table td:nth-child(3) strong {
+  color: #9af07d;
+  font-size: 15px;
+}
+
+.choice-badge {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #454b70;
+  border: 1px solid #62698f;
+  color: #eef0ff;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.round-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.round-counts > b {
+  color: #c1c6e9;
+  min-width: 90px;
+  text-transform: capitalize;
+}
+
+.round-counts span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  min-width: 75px;
+  background: #383d5c;
+  border: 1px solid #50577e;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-weight: 750;
+  color: #f2f2ff;
+}
+
+.round-counts strong {
+  color: #9cf57e;
+  font-size: 15px;
+}
+
+.lottery-monitor input[type=date] {
+  width: 153px;
+  color-scheme: dark;
+}
+
+.round-person {
+  margin-top: 7px;
+  background: #353a59;
+  border: 1px solid #474e73;
+  border-radius: 9px;
+  padding: 8px 12px;
+}
+
+.round-person b {
+  color: #b4c8ff;
+}
+
+.round-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.lottery-monitor .dash-table {
+  overflow-x: auto;
+}
+
+.lottery-monitor .dash-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lottery-monitor .dash-table th {
+  background: #393f5e;
+  color: #c8cde7;
+  text-align: left;
+  font-size: 12px;
+  padding: 13px 12px;
+}
+
+.lottery-monitor .dash-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #454a6a;
+  color: #e3e5f5;
+}
+
+.lottery-monitor .dash-table tr:hover td {
+  background: #373c59;
+}
+
+
+.lottery-page .round-controls p { color:var(--muted); margin: 0; font-size:13px; line-height:1.6; }
+.lottery-page .round-choice-picker, .lottery-page .empty-state { background:#0e1c32; border:1px solid var(--line); border-radius:12px; box-shadow:none; }
+.lottery-page .round-result-controls { border-color:var(--line); margin:0; flex-wrap:wrap; }
+.lottery-page .round-controls fieldset { padding:12px 0 0; margin:0; }
+.lottery-page .round-result-values label { gap:6px; margin:0; }
+.lottery-page .round-result-actions { flex-wrap:wrap; max-width:100%; }
+.lottery-page .round-choice-heading small, .lottery-page .live-bets-heading > strong { color:#b4d6ff; background:#1b3458; border-color:#31517d; }
+.lottery-page .round-job { padding:0 5px; color:var(--muted); }
+.lottery-page .dash-table { border:1px solid var(--line); border-radius:12px; margin-top:14px; }
+.lottery-page .dash-table th { background:#0d1c32; color:#bcd1ef; }
+.lottery-page .dash-table td { border-color:var(--line); }
+.lottery-page .dash-table tr:hover td { background:#1a3254; }
+.lottery-page form.dash-tools { display:flex; align-items:end; flex-wrap:wrap; gap:12px; }
+.lottery-page form.dash-tools label { display:grid; gap:6px; color:var(--muted); }
+.lottery-page .round-controls output:empty { display:none; }
+@container (max-width: 880px) {
+  .round-summary { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:22px; }
+  .round-summary .round-clock { border:0; }
+  .lottery-page .round-tools small { margin-left:0; }
+}
+@container (max-width: 560px) {
+  .lottery-page .round-games button { flex-direction:column; gap:5px; font-size:11px; overflow-wrap:anywhere; }
+  .lottery-page .round-games { gap:2px; padding:4px; }
+  .round-summary { padding:16px 0; row-gap:16px; }
+  .round-summary .round-identity, .round-summary .round-schedule { grid-column:1/-1; border:0; }
+  .round-summary .round-schedule { display:grid; grid-template-columns:1fr 1fr; border-block:1px solid var(--line); padding-block:12px; }
+  .round-schedule > div { padding:0; }
+  .round-schedule > div::before, .round-schedule > div:first-child::after { display:none; }
+  .round-summary small,.round-schedule b { font-size:12px; }
+  .lottery-page .round-tools { padding:12px; gap:8px; }
+  .lottery-page .round-tools label { flex:1 0 100%; }
+  .lottery-page .round-tools select { flex:1; }
+  .lottery-page .round-tools button { flex:1; font-size:12px; padding-inline:5px; }
+  .lottery-page .round-tools small { flex-basis:100%; text-align:right; }
+  .lottery-page .lottery-monitor .surface { padding:13px; }
+  .lottery-page .round-choice-picker { padding:12px; }
+  .lottery-page .round-choice-heading small { display:none; }
+  .lottery-page .live-bets-heading { flex-wrap:wrap; }
+  .lottery-page .round-result-values { gap:7px; }
+  .lottery-page .round-result-values label { flex:1 0 66px; min-width:0; }
+  .lottery-page .round-controls select { min-width:0; }
+  .lottery-page .round-result-actions button { flex:auto; }
+}

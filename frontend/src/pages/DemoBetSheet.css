@@ -1,0 +1,90 @@
+﻿
+/* KHELV CLUB - Bottom Selection Sheet */
+
+.demo-sheet {
+  position: fixed !important;
+
+  /* Bottom aligned */
+  top: auto !important;
+  bottom: 0 !important;
+
+  /* Full game-panel width */
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+
+  width: min(100vw, 400px) !important;
+  max-width: 100vw !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+
+  border-radius: 14px 14px 0 0 !important;
+
+  background: #17152e !important;
+  color: #fff !important;
+
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+
+  max-height: 85dvh !important;
+
+  box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.4) !important;
+}
+
+.demo-sheet::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.demo-sheet.win-confirm {
+  background:#14132e !important;
+  overflow-y:auto !important;
+  font:13px/1.3 Arial,sans-serif;
+  container-type:inline-size;
+}
+.win-confirm header {
+  height:102px;
+  padding:15px 12.75% 0;
+  text-align:center;
+  background:linear-gradient(110deg,#ff000014,#ffffff12),var(--pick);
+  clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);
+}
+.win-confirm header span {
+  display:block;
+  margin-top:8px;
+  border-radius:5px;
+  background:white;
+  color:black;
+  line-height:27px;
+  font-size:14px;
+}
+.win-controls {padding:32px 3.5% 32px}
+.win-controls > div {display:flex;align-items:center;justify-content:flex-end;gap:1.4cqw}
+.win-controls span {margin-right:auto;font-size:17px}
+.win-confirm button {
+  background:#4046a8;
+  border-radius:5px;
+  padding:0 3cqw;
+  color:white;
+  height:30px;
+  white-space:nowrap;
+  font:13px Arial,sans-serif;
+}
+.win-confirm button[aria-pressed=true] {background:var(--pick);border-radius:0}
+.win-controls .win-quantity {margin:12px 0 9px;gap:3.25cqw}
+.win-quantity button {width:27px;padding:0;background:var(--pick);font-size:17px}
+.win-quantity input {width:84px;height:30px;background:transparent;border:1px solid #4046a8;color:white;font-size:17px;text-align:center}
+.win-controls .win-agree {margin-top:12px;justify-content:flex-start;align-items:flex-start}
+.win-agree label {display:flex;align-items:center;gap:8px;white-space:nowrap}
+.win-agree input {appearance:none;width:20px;height:20px;border:1px solid #629aff;border-radius:50%}
+.win-agree input:checked {background:#629aff}
+.win-agree input:checked::after {content:"";display:block;width:11px;height:6px;border:solid white;border-width:0 0 2px 2px;transform:translate(4px,5px) rotate(-45deg)}
+.win-agree summary {list-style:none;cursor:pointer;color:var(--ink);line-height:20px}
+.win-confirm footer {display:grid;grid-template-columns:1fr 2fr}
+.win-confirm footer button {border-radius:0;height:39px;font-size:14px;padding:0}
+.win-confirm footer button:last-child {background:var(--pick)}
+.win-confirm button:disabled {opacity:.55}
+@media(max-width:360px) {
+  .win-controls button {padding:0 2.4cqw;font-size:12px}
+}

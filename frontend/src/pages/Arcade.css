@@ -1,0 +1,34 @@
+.arc-table {text-align:center;background:linear-gradient(150deg,#2f388c,#131a47 75%);border:1px solid #4655ad}
+.arc-table .arc-hero {width:70px;height:70px;object-fit:cover;border-radius:20px;margin:0 auto 12px;border:2px solid #ffde74;box-shadow:0 5px 18px #080c3499}
+.arc-table h2 {font-weight:800;font-size:20px}
+.arc-table>small {margin-top:14px}
+.arc-table strong {color:#ffdf79}
+.arc-deck {display:grid;gap:6px;grid-template-columns:repeat(5,minmax(0,1fr));margin:24px 0 10px}
+.arc-deck.pairs {grid-template-columns:repeat(4,minmax(0,1fr));margin:12px auto;max-width:320px}
+.arc-deck.hilo {display:flex;align-items:center;justify-content:center;gap:10px;margin-block:20px}
+.hilo .arc-card {width:28%;max-width:92px}
+.hilo .arc-card:first-child:not(:nth-last-child(2)),.hilo .arc-card:first-child:nth-last-child(2):has(+[data-back=false]) {opacity:.55;transform:scale(.85)}
+.arc-card {display:grid;align-content:center;aspect-ratio:3/4;font:bold clamp(18px,6vw,28px)/1.15 Georgia,serif;background:linear-gradient(#fff,#e1eaff);color:#1e2655;box-shadow:0 4px 0 #8494ce,0 6px 12px #03052466;border-radius:9px}
+.arc-card[data-red=true] {color:#da243f}
+.arc-card[data-back=true] {color:#fec75e;background:repeating-linear-gradient(45deg,#374bb3,#374bb3 4px,#2c3fa5 4px,#2c3fa5 8px);border:2px solid #7ca8ff;box-shadow:0 3px #10175f}
+.arc-deck button[aria-pressed=true] {transform:translateY(-9px)}
+.arc-deck button[aria-pressed=true] .arc-card {outline:3px solid #ffd458}
+.arc-deck button small {margin-top:9px;height:14px;color:#ffd458}
+.arc-actions,.arc-hud {display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.arc-actions button {flex:1;border-radius:13px;padding:12px;font-weight:bold;background:linear-gradient(#4db6f1,#2e58df)}
+.arc-actions button+button {background:linear-gradient(#f97562,#d32645)}
+.arc-water {display:grid;align-content:center;grid-template-rows:repeat(5,1fr);height:clamp(280px,42dvh,385px);margin:10px 0;overflow:hidden;border-radius:18px;box-shadow:inset 0 0 24px #01063288;background:linear-gradient(160deg,transparent 50%,color-mix(in srgb,var(--tint) 38%,transparent)),url('/images/arcade/reef.webp') center/cover #124a89}
+.arc-creature {display:inline-block;width:53px;aspect-ratio:1;vertical-align:middle;background:url('/images/arcade/creatures.webp') no-repeat;background-size:300% 200%}
+.arc-guide .arc-creature {width:34px}
+.arc-trophy .arc-creature {width:100px}
+.arc-water>.member-primary,.arc-trophy {grid-row:1/-1;align-self:center;justify-self:center;width:68%;margin:0}
+.arc-trophy {font-size:70px}
+.arc-lane {display:flex;align-items:center;width:calc(100% - 56px)}
+.arc-lane button {display:grid;place-items:center;width:56px;height:56px;font-size:34px;position:relative;animation:arc-swim linear alternate infinite;filter:drop-shadow(0 3px 3px #10265580)}
+.arc-lane:nth-child(even) button {animation-direction:alternate-reverse}
+@keyframes arc-swim {from{left:0}to{left:100%}}
+.arc-result {margin-top:14px;background:linear-gradient(125deg,#822947,#39449d);padding:12px;border-radius:14px}
+@media(prefers-reduced-motion:reduce) {
+  .arc-lane button {animation:none;left:22%}
+  .arc-lane:nth-child(even) button {left:73%}
+}

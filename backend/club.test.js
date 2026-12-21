@@ -1,0 +1,362 @@
+﻿// HTTP integration tests. Only use temporary, connection-scoped copies of the schema.
+require('dotenv').config({quiet:true});
+const crypto=require('node:crypto');
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const express=require('express');
+const bcrypt=require('bcryptjs');
+const pool=require('./config/db');
+process.env.JWT_ACCESS_SECRET=crypto.randomUUID();
+process.env.JWT_REFRESH_SECRET=crypto.randomUUID();
+const {saveOtp,verifyOtp}=require('./src/utils/otp');
+
+test('Verification codes expire after five wrong attempts',()=>{
+  saveOtp('test','123456');
+  for(let i=0;i<5;i++)assert.equal(verifyOtp('test','222222').ok,false);
+  assert.equal(verifyOtp('test','123456').ok,false);
+});
+
+test('Club API with temporary MySQL tables', async t=>{
+  assert.equal(process.env.REAL_MONEY_ENABLED,'false');
+  process.env.NODE_ENV='test';
+  const db=await pool.getConnection();
+  t.after(async()=>{db.destroy();await pool.end();});
+  const tables='admin_sessions admin_profiles club_viewers club_invite_codes users wallets wallet_ledger coin_requests user_sessions login_history club_jobs club_media site_settings game_providers manual_payment_settings trc20_receipts manual_payment_requests manual_withdrawal_confirmations deposits withdrawals payment_callbacks payment_providers game_categories games game_sessions admin_roles admin_permissions admins bonuses user_bonuses notifications announcements banners referrals audit_logs demo_picks'.split(' ');
+  for(const table of tables)await db.query('CREATE TEMPORARY TABLE mock_'+table+' LIKE '+table);
+  // Older installations create the withdrawal history table on first use.
+  await db.query(`CREATE TEMPORARY TABLE mock_withdrawal_requests(
+    id INT AUTO_INCREMENT PRIMARY KEY, user_id INT, amount DECIMAL(12,2), method VARCHAR(16), trc20_address CHAR(34), usdt_amount DECIMAL(12,6),
+    status VARCHAR(20), created_at DATETIME DEFAULT CURRENT_TIMESTAMP, reviewed_at DATETIME, upi_id VARCHAR(128), admin_note VARCHAR(255),
+    account_holder VARCHAR(100),account_number VARCHAR(32),ifsc_code VARCHAR(16))`);
+  await db.query(`CREATE TEMPORARY TABLE mock_game_credit_wallets(
+    user_id INT PRIMARY KEY, balance DECIMAL(12,2), updated_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
+  tables.push('withdrawal_requests','game_credit_wallets');
+
+  const query=(sql,args)=>{
+    if(sql.trim().startsWith('CREATE TABLE IF NOT EXISTS withdrawal_requests ('))return Promise.resolve([]);
+    const statement=sql.replace(/\b(FROM|INTO|JOIN|UPDATE|TABLE)\s+(\w+)/gi,(_,op,name)=>op+' '+(tables.includes(name)?'mock_':'')+name);
+    assert.match(statement.trim(),/^(SELECT\s|INSERT (?:IGNORE )?INTO mock_|UPDATE mock_|DELETE FROM mock_)/i);
+    return db.query(statement,args);
+  };
+  pool.query=query;
+  pool.getConnection=async()=>({query,beginTransaction:()=>db.beginTransaction(),commit:()=>db.commit(),rollback:()=>db.rollback(),release(){}});
+  await query("INSERT INTO admin_roles(id,name,label) VALUES(1,'super_admin','Owner'),(2,'limited','Limited')");
+  await query("INSERT INTO admin_permissions(role_id,permission) VALUES(1,'*'),(2,'users.view')");
+  const password=crypto.randomUUID();
+  const hash=await bcrypt.hash(password,5);
+  await query("INSERT INTO admins(name,email,password_hash,role_id) VALUES('Owner','owner@example.invalid',?,1),('Reader','reader@example.invalid',?,2)",[hash,hash]);
+  await query("INSERT INTO game_providers(id,code,name) VALUES(1,'internal','Club')");
+  await query("UPDATE game_providers SET status='active' WHERE id=1");
+  await query("INSERT INTO manual_payment_settings(id,is_enabled) VALUES(1,1)");
+  await query("INSERT INTO bonuses(code,name,type,amount) VALUES('club-invite','Invite','referral',10)");
+  const app=express();
+  app.use(express.json());
+  app.use('/wallet/withdrawals',require('./src/routes/withdrawals'));
+  for(const name of ['games','auth','club','wallet','payments','admin','notifications']) app.use('/'+name,require('./src/routes/'+name));
+  app.use((err,req,res,next)=>{t.diagnostic(req.path+' '+(err.code||err.name));res.status(500).json({error:'Test server error'});});
+  const server=app.listen(0,'127.0.0.1');
+  t.after(()=>server.close());
+  await new Promise(resolve=>server.once('listening',resolve));
+  const base='http://127.0.0.1:'+server.address().port;
+  async function call(path,token,body,status=200,method=body?'POST':'GET'){
+    if (path==='/auth/login' || path==='/auth/register') {
+      body={...body,puzzle:{id:require('./services/puzzle').issue(path.slice(6),200),x:200}};
+    }
+    const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});
+    assert.equal(r.status,status,method+' '+path+' returned '+r.status);
+    return r.json();
+  }
+  await call('/club',null,null,401);
+  await call('/wallet',null,null,401);
+  await call('/admin/login',null,{email:'owner@example.invalid',password:password+'wrong'},401);
+  const admin=(await call('/admin/login',null,{email:'owner@example.invalid',password})).token;
+  const reader=(await call('/admin/login',null,{email:'reader@example.invalid',password})).token;
+  const phone='9000000001';
+  const register=async(phone,referral_code='')=>{
+    return call('/auth/register',null,{phone,password,referral_code},201);
+  };
+  const session=await register(phone), token=session.accessToken;
+  const me=await call('/auth/me',token);
+  assert.ok(me.public_id && me.referral_code);
+  const other=(await register('9000000002',me.referral_code)).accessToken;
+  const put=(table,body,status=200,by=admin)=>call('/admin/content/'+table,by,body,status,'PUT');
+  await t.test('Permissions and admin-managed catalog, banner, announcement and practice',async()=>{
+    await call('/admin/content',token,null,401);
+    await call('/club',admin,null,401);
+    const data=await call('/admin/content',reader);
+    assert.equal(data.bonuses,undefined);
+    await put('bonuses',{},403,reader);
+    const {id}=await put('game_categories',{code:'mini',name:'Mini',sort_order:1,is_active:1});
+    await query("INSERT INTO games(code,title,category_id,provider_id) VALUES('rocket','Rocket',?,1)",[id]);
+    const game={id:1,title:'Rocket X',status:'active',category_id:id,image_url:null,sort_order:0,is_popular:1};
+    await put('games',game);
+    assert.equal((await call('/games')).categories[0].games[0].name,'Rocket X');
+    await call('/club/practice',token,{code:'rocket'},201);
+    await put('games',{...game,status:'disabled'});
+    await call('/club/practice',token,{code:'rocket'},404);
+    assert.equal((await call('/games')).categories.length,0);
+    const banner={image_url:'https://example.org/image.png',sort_order:1,link_url:'/activity',is_active:1};
+    await put('banners',{...banner,link_url:'https://example.org'},400);
+    const starts_at='2020-01-01T18:30:30.000Z';
+    await put('banners',{...banner,starts_at});
+    assert.equal((await call('/admin/content?table=banners',admin)).banners[0].starts_at,starts_at);
+    assert.equal((await call('/games/banners')).banners[0].link_url,banner.link_url);
+    await put('announcements',{title:'New',body:'Announcement',is_active:1});
+    assert.equal((await call('/games/announcements')).announcements[0].content,'Announcement');
+    assert.equal((await call('/admin/content',admin)).plays.length,1);
+  });
+  await t.test('Profile, notifications, support reply and read state',async()=>{
+    await call('/club/profile',token,{nickname:'Demo',avatar:9},400,'PATCH');
+    await call('/club/profile',token,{nickname:'Demo',avatar:3},200,'PATCH');
+    assert.equal((await call('/auth/me',token)).avatar_url,'club:3');
+    await call('/club/support',token,{body:'Sample ticket'},201);
+    assert.equal((await call('/admin/content',admin)).support[0].body,'Sample ticket');
+    await call('/admin/content/support',admin,{ticket:(await call('/admin/content',admin)).support[0].id,body:'Reply'});
+    assert.equal((await call('/club',token)).notifications[0].body,'Reply');
+    const inbox=await call('/club?section=inbox',token);
+    assert.deepEqual(Object.keys(inbox),['notifications']);
+    assert.equal(inbox.notifications[0].body,'Reply');
+    const history=await call('/club?section=practice',token);
+    assert.equal(history.practice.length,1);
+    assert.equal((await call('/club?section=practice',other)).practice.length,0);
+    assert.ok(Math.abs(Date.parse(history.practice[0].started_at)-Date.now())<180000);
+    await call('/club/read',token,{});
+    assert.ok((await call('/club',token)).notifications[0].read_at);
+    assert.equal((await call('/club',other)).notifications.length,0);
+  });
+  await t.test('Media validation, settings, sandbox sync and forbidden external adapters',async()=>{
+    const media='/admin/studio/media';
+    await call(media,reader,{data:'YWJj'},403);
+    await call(media,admin,{data:'YWJj'},400);
+    const image=await require('sharp')({create:{width:4,height:4,channels:3,background:'#445588'}}).png().toBuffer();
+    const file=await call(media,admin,{data:image.toString('base64')},201);
+    assert.match(file.url,/^\/api\/games\/media\//);
+    const img=await fetch(base+file.url.slice(4));
+    assert.equal(img.headers.get('content-type'),'image/webp');
+    await call('/admin/studio/pages/theme',reader,{panel:'#1155ff'},403,'PUT');
+    await call('/admin/studio/pages/theme',admin,{panel:'#1155ff'},200,'PUT');
+    assert.equal((await call('/games/site')).theme.panel,'#1155ff');
+    assert.ok((await call('/admin/studio/providers/1/test',admin,{})).ok);
+    assert.ok((await call('/admin/studio/providers/1/sync',admin,{})).added);
+    assert.equal((await call('/admin/studio/providers/1/sync',admin,{})).added,0);
+    await call('/admin/studio/providers',admin,{name:'Example',code:'example',status:'inactive'},200,'PUT');
+    await call('/admin/studio/providers/2/test',admin,{},409);
+    await call('/admin/studio/providers',admin,{id:1,name:'Club',code:'internal',status:'active',automatic:true},200,'PUT');
+    await query("UPDATE game_providers SET config=JSON_REMOVE(config,'$.synced') WHERE id=1");
+    assert.equal((await require('./providers/sandbox').syncDue()).added,0);
+    assert.equal(await require('./providers/sandbox').syncDue(),undefined);
+    const url=media+'/'+file.url.split('/').pop();
+    await call('/admin/studio/pages/site',admin,{logo:file.url},200,'PUT');
+    await call(url,admin,null,409,'DELETE');
+    await call('/admin/studio/pages/site',admin,{logo:''},200,'PUT');
+    const art=(name,body,status=200,who=admin)=>call('/admin/studio/pages/'+name,who,body,status,'PUT');
+    await art('splash',{image:file.url},403,reader);
+    await art('splash',{image:'https://example.invalid/test.webp'},400);
+    await art('bannerArt',{slots:'/api/games/media/'+'f'.repeat(64)},400);
+    await art('splash',{image:file.url,enabled:true});
+    await art('bannerArt',{slots:file.url});
+    await art('bannerArt',{sports:file.url});
+    const home=await call('/games/site');
+    assert.deepEqual(home.splash,{image:file.url,enabled:true});
+    assert.deepEqual(home.bannerArt,{slots:file.url,sports:file.url});
+    await call(url,admin,null,409,'DELETE');
+    await art('splash',{image:'',enabled:false});
+    await art('bannerArt',{slots:'',sports:''});
+    assert.equal((await call('/games/site')).splash.enabled,false);
+    await call(url,admin,null,200,'DELETE');
+    await put('banners',{image_url:'https://example.org/second.png',link_url:'/activity',is_active:1,sort_order:1,starts_at:'2099-01-01T00:00:00Z',ends_at:null});
+    assert.equal((await call('/games/banners')).banners.length,1);
+  });
+  await t.test('Game credits are non-withdrawable and retired reward endpoints stay closed',async()=>{
+    const wallet=await call('/wallet',token);
+    assert.equal(wallet.balance,0);
+    assert.equal(wallet.unit,'GAME_CREDITS');
+    assert.equal(wallet.withdrawable,false);
+    await call('/club/claim',token,{id:1},410);
+    await call('/club/referrals/1/claim',token,{},410);
+  });
+  await t.test('Record ownership, duplicate reference, pending, approval and rejection audit',async()=>{
+    await call('/payments/summary',null,null,401);
+    await call('/payments/requests',token,{amount:-5,utr:'TEST0000001'},400);
+    for(const utr of ['TEST000001','TEST000002','TEST000003'])await call('/payments/requests',token,{amount:210.25,utr},201);
+    await call('/payments/requests',other,{amount:1,utr:'test000001'},409);
+    await call('/payments/requests/1',other,null,404);
+    const summary=async who=>call('/payments/summary',who);
+    assert.equal((await summary(token)).verified_total,0);
+    await call('/admin/deposits',reader,null,403);
+    const review=(id,by,action,status)=>call('/admin/deposits/'+id,by,{action},status,'PATCH');
+    await review(1,reader,'approve',403);
+    await query("INSERT INTO payment_providers(id,code,name,mode,status) VALUES(1,'sandbox','Fixture','sandbox','active')");
+    await query(`INSERT INTO deposits(id,order_id,user_id,amount,provider_id,status,gateway_txn_id)
+      VALUES(1,'order1',?,210.25,1,'success','TEST000001')`,[me.id]);
+    await query(`INSERT INTO payment_callbacks(provider_id,event_id,payload,processed,signature_valid,process_result)
+      VALUES(1,'TEST000001','{}',1,0,'deposit.success')`);
+    await review(1,admin,'approve',409);
+    assert.equal((await call('/wallet/inr',token)).balance,0);
+    await query("UPDATE payment_callbacks SET signature_valid=1 WHERE event_id='TEST000001'");
+    assert.equal((await review(1,admin,'approve',200)).balance,210.25);
+    await review(1,admin,'approve',409);
+    assert.equal((await call('/wallet/inr',token)).balance,210.25);
+    assert.equal((await call('/wallet/inr',other)).balance,0);
+    await review(1,admin,'reject',409);
+    await review(2,admin,'reject',200);
+    assert.deepEqual(await summary(token),{verified_total:210.25,pending_total:210.25,currency:'INR'});
+    assert.equal((await summary(other)).verified_total,0);
+    assert.equal((await call('/admin/deposits?status=approved',admin)).total,1);
+    const [[row]]=await query('SELECT count(*) n FROM wallet_ledger');
+    assert.equal(row.n,1);
+    const [[logs]]=await query("SELECT count(*) n FROM audit_logs WHERE action='manual_deposit.review'");
+    assert.equal(logs.n,2);
+    const receipt=await call('/payments/requests',token,{amount:100.15,utr:'MANUAL0004'},201);
+    await review(receipt.id,reader,'approve',403);
+    assert.equal((await review(receipt.id,admin,'approve',200)).balance,310.4);
+    await review(receipt.id,admin,'approve',409);
+    assert.equal((await call('/wallet/inr',token)).balance,310.4);
+    const address='T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb';
+    await call('/admin/trc20',admin,{address},200,'PUT');
+    assert.match((await call('/payments/trc20',other)).qr,/^data:image\/png/);
+    const jpg=await require('sharp')({create:{width:12,height:12,channels:3,background:'white'}}).jpeg().toBuffer();
+    const body={address,quantity:'500',reference:'Ref #123-A',image:'data:image/jpeg;base64,'+jpg.toString('base64')};
+    await call('/payments/trc20',other,{...body,image:''},400);
+    await call('/payments/trc20',other,{...body,reference:'  '},400);
+    await call('/payments/trc20',other,{...body,reference:'x'.repeat(65)},400);
+    const result=await call('/payments/trc20',other,body,201);
+    assert.equal(Number(result.amount),46050);
+    await call('/payments/trc20',other,body,409);
+    assert.equal(Number((await call('/payments/requests',other)).requests[0].usdt),500);
+    assert.match((await call('/admin/deposits/'+result.id+'/proof',admin)).image,/^data:image\/jpeg/);
+    assert.equal((await review(result.id,admin,'approve',200)).balance,46050);
+    await review(result.id,admin,'approve',409);
+  });
+  await t.test('Withdrawal history is permission scoped and includes linked and legacy records',async()=>{
+    await call('/admin/withdrawals',null,null,401);
+    await call('/admin/withdrawals',reader,null,403);
+    await call('/admin/withdrawals?status=bad',admin,null,400);
+    await query(`INSERT INTO withdrawal_requests(id,user_id,amount,method,status,created_at,upi_id)
+      VALUES (91,?,25,'upi','pending',NOW(),'hidden'),(92,?,50,'bank','approved',NOW(),NULL)`,[me.id,me.id]);
+    await query(`INSERT INTO wallet_ledger(txn_id,idempotency_key,wallet_id,user_id,bucket,direction,type,amount,balance_after)
+      VALUES('test-reference','withdraw:req:91',1,?,'main','debit','withdrawal',25,0)`,[me.id]);
+    const list=await call('/admin/withdrawals',admin);
+    assert.equal(list.total,2);
+    assert.equal(list.withdrawals[0].txn_id,null);
+    const result=await call('/admin/withdrawals?status=pending&q=test-ref',admin);
+    assert.equal(result.total,1);
+    assert.equal(result.withdrawals[0].txn_id,'test-reference');
+    assert.equal(result.withdrawals[0].upi_id,undefined);
+    assert.equal((await call('/admin/withdrawals?q='+me.public_id,admin)).total,2);
+    assert.equal((await call('/admin/withdrawals?q=%2392',admin)).total,1);
+    assert.equal((await call('/admin/withdrawals?page=2',admin)).withdrawals.length,0);
+    const review=(action,status,by=admin,extra={})=>call('/admin/withdrawals/91',by,{action,...extra},status,'PATCH');
+    await review('approve',403,reader);
+    assert.equal((await call('/admin/withdrawals?manage=1&status=pending',admin)).withdrawals[0].upi_id,'hidden');
+    await review('approve',200);
+    await review('approve',409);
+    await review('process',200);
+    assert.equal((await call('/admin/withdrawals?status=processing',admin)).total,1);
+    await review('complete',400);
+    const before=(await call('/wallet/inr',token)).balance;
+    await review('reject',200,admin,{remarks:'Returned'});
+    await review('reject',409);
+    assert.equal((await call('/wallet/inr',token)).balance,before+25);
+    await call('/admin/withdrawals/92',admin,{action:'reject'},200,'PATCH');
+    assert.equal((await call('/wallet/inr',token)).balance,before+25);
+    const [[logs]]=await query("SELECT COUNT(*) n FROM audit_logs WHERE action='withdrawal.review'");
+    assert.equal(logs.n,4);
+    await query(`INSERT INTO withdrawal_requests(id,user_id,amount,method,status,created_at)
+      VALUES(93,?,20,'upi','pending',NOW())`,[me.id]);
+    await query(`INSERT INTO wallet_ledger(txn_id,idempotency_key,wallet_id,user_id,bucket,direction,type,amount,balance_after)
+      VALUES('manual-debit','withdraw:req:93',1,?,'main','debit','withdrawal',20,0)`,[me.id]);
+    const accept=(by,status)=>call('/admin/withdrawals/93',by,{action:'accept'},status,'PATCH');
+    await accept(reader,403);
+    assert.equal((await accept(admin,200)).withdrawal.status,'completed');
+    await accept(admin,409);
+    assert.equal((await call('/wallet/inr',token)).balance,before+25);
+  });
+  await t.test('TRC20 withdrawal debit, refund, completion and history',async()=>{
+    const path='/wallet/withdrawals';
+    const trc20_address='T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb';
+    const body={method:'usdt',amount:921,usdt_amount:10,trc20_address};
+    const balance=async()=>Number((await call('/wallet/inr',other)).balance);
+    const initial=await balance();
+    await call(path,other,{...body,amount:10},400);
+    await call(path,other,{...body,trc20_address:'T'+'A'.repeat(33)},400);
+    const first=await call(path,other,body,201);
+    await call(path,other,body,409);
+    assert.equal(await balance(),initial-921);
+    const review=(id,action,status,reference)=>call('/admin/withdrawals/'+id,admin,{action,reference},status,'PATCH');
+    await review(first.id,'reject',200);
+    assert.equal(await balance(),initial);
+    const second=await call(path,other,body,201);
+    const adminRows=(await call('/admin/withdrawals?manage=1',admin)).withdrawals;
+    assert.equal(adminRows.find(r=>r.id===second.id).trc20_address,trc20_address);
+    await review(second.id,'accept',400);
+    await review(second.id,'accept',200,'b'.repeat(64));
+    await review(second.id,'accept',409,'b'.repeat(64));
+    const history=(await call(path+'?method=usdt&page=1',other)).withdrawals;
+    assert.equal(history[0].txid,'b'.repeat(64));
+    assert.equal(Number(history[0].usdt_amount),10);
+    assert.equal(await balance(),initial-921);
+  });
+  await t.test('Account notifications are private, readable and removable', async()=>{
+    const list=await call('/notifications',token);
+    const note=list.notifications.find(item=>item.title==='Withdrawal completed');
+    assert.ok(note);
+    await call('/notifications/'+note.id,other,null,404,'DELETE');
+    await call('/notifications/read',token,{});
+    assert.equal((await call('/notifications',token)).unread,0);
+    await call('/notifications/'+note.id,token,null,200,'DELETE');
+    assert.ok(!(await call('/notifications',token)).notifications.some(item=>item.id===note.id));
+  });
+  await t.test('Free arcade catalogue and daily distinct-game leaderboard',async()=>{
+    const {installArcade,arcade}=require('./database/arcade');
+    assert.deepEqual(await installArcade({query}),{categories:2,games:9});
+    assert.deepEqual(await installArcade({query}),{categories:0,games:0});
+    const save=(code,by=token,status=201)=>call('/games/arcade/finish',by,{code},status);
+    await save('koolbet',null,401);
+    await save('wingo',token,400);
+    for(const [,code] of arcade)await save(code);
+    await save('koolbet');
+    await save('koolbet',other);
+    await query("UPDATE game_sessions SET ended_at=NOW()-INTERVAL 2 DAY WHERE user_id<>?",[me.id]);
+    const board=await call('/games/leaderboard');
+    assert.equal(board.items.length,1);
+    assert.equal(board.items[0].games,10); // 9 arcade games plus Rocket from the catalogue test.
+    assert.equal(board.items[0].player,'Player •••'+String(me.public_id).slice(-4));
+    await query("UPDATE games SET status='disabled' WHERE code='koolbet'");
+    await save('koolbet',token,404);
+  });
+  await t.test('Dashboard, role enforcement, profile detail and session revocation',async()=>{
+    await call('/admin/operations/overview',reader,null,403);
+    const d=await call('/admin/operations/overview',admin);
+    assert.equal(d.metrics.users,2);assert.equal(d.metrics.pending,1);assert.equal(d.series.length,7);
+    assert.equal((await call('/admin/operations/members/1',reader)).records,undefined);
+    await call('/admin/operations/team',reader,null,403);
+    await call('/admin/operations/roles',admin,{role:1,grants:[]},403,'PUT');
+    await call('/admin/operations/roles',admin,{role:2,grants:['reports.view']},200,'PUT');
+    await call('/admin/operations/overview',reader);
+    const account={name:'Reviewer',role_id:2,email:'test@example.com',status:'active',password:crypto.randomUUID()};
+    await call('/admin/operations/team',admin,account,200,'PUT');
+    const newSession=await call('/admin/login',null,{email:account.email,password:account.password});
+    await call('/admin/operations/overview',newSession.token);
+    await call('/admin/logout',newSession.token,{});
+    await call('/admin/me',newSession.token,null,401);
+    await call('/admin/users',reader,null,403);
+    await call('/admin/operations/notify',admin,{title:'Test',body:'Example',public_id:me.public_id});
+    const session2=await call('/auth/login',null,{phone,password});
+    await call('/admin/operations/members/'+me.id+'/session',admin,{reset:false});
+    await call('/auth/me',session2.accessToken,null,401);
+  });
+  await t.test('Login, refresh, password change, logout and blocked sessions',async()=>{
+    const login=await call('/auth/login',null,{phone,password});
+    const refreshToken=login.refreshToken;
+    const fresh=(await call('/auth/refresh',null,{refreshToken})).accessToken;
+    await call('/auth/change-password',fresh,{oldPassword:password,newPassword:crypto.randomUUID()});
+    await call('/auth/me',token,null,401);
+    await call('/auth/logout',fresh,{refreshToken});
+    await call('/auth/me',fresh,null,401);
+    await call('/auth/refresh',null,{refreshToken},401);
+    const id=(await call('/auth/me',other)).id;
+    await call('/admin/users/'+id+'/status',admin,{status:'blocked',reason:'test'},200,'PATCH');
+    await call('/auth/me',other,null,401);
+  });
+});

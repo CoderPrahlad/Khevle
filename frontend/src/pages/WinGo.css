@@ -1,0 +1,82 @@
+﻿.wg-actions,.wg-size,.wg-colors,.wg-recent {display:flex;align-items:center}
+.wg-ticket,.wg-board {margin-top:17px;border-radius:10px}
+.wg-ticket {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  background:linear-gradient(112deg,#ef251b,#0673f8);
+  mask:radial-gradient(circle at 50% 0,transparent 7px,black 8px) intersect,
+       radial-gradient(circle at 50% 100%,transparent 7px,black 8px);
+  padding:12px 0;
+  border-radius:6px;
+  font-weight:bold;
+}
+.wg-ticket>div {padding:0 6%;min-width:0}
+.wg-ticket>div+div {border-left:1px dashed #1a194c;text-align:right}
+.wg-ticket button {font-size:12px;border:1px solid #251641;width:100%;height:26px;border-radius:20px}
+.wg-ticket p {margin:7px 4px;font-size:12px}
+.wg-count span:first-child {clip-path:polygon(30% 0,100% 0,100% 100%,0 100%,0 30%)}
+.wg-count span:last-child {clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%)}
+.wg-board {background:var(--panel);padding:8px;margin-top:12px}
+.wg-board fieldset {min-width:0}
+.wg-board button {font-size:min(3.65vw,16px);transition:transform .15s}
+.wg-board button:active {transform:scale(.94)}
+.wg-board button[aria-pressed=true] {outline:2px solid #ffe566;outline-offset:2px}
+.wg-colors {gap:4%}
+.wg-colors button,.wg-size button {flex:1;height:38px}
+.wg-Green {background:var(--green);border-radius:0 10px}
+.wg-Violet {background:#c16cfa;border-radius:5px}
+.wg-Red {background:var(--red);border-radius:10px 0}
+.wg-numbers {
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  justify-items:center;
+  background:#10112d;
+  padding:10px 1%;
+  margin:14px 0;
+  border-radius:12px;
+  row-gap:6px;
+}
+.wg-numbers button {width:84%;border-radius:50%}
+.wg-recent {justify-content:space-between;font-size:11px}
+.wg-recent .wg-ball {width:17%}
+.wg-recent b {font-size:min(3vw,14px)}
+.wg-actions {gap:5px}
+.wg-board .wg-actions button {font-size:min(3.25vw,14px);min-width:0}
+.wg-board .wg-actions button[aria-pressed=true] {background:#18b668;outline:none}
+.wg-actions button {flex:1;padding:0;border-radius:9px;background:#11132f;min-height:32px}
+.wg-actions button:first-child {flex:2.15;min-height:36px;font-size:min(3.8vw,15px);border:1px solid #ff525f;color:#ff525f;background:none}
+.wg-actions button:disabled {opacity:.68}
+.wg-size {margin:12px 3% 0}
+.wg-Big {background:#ffac54;border-radius:24px 0 0 24px}
+.wg-Small {background:#70a9f3;border-radius:0 24px 24px 0}
+.wg-board p {text-align:center;color:#d3ddff;font-size:12px;margin:10px 0 2px}
+.wg .draw-page {padding:14px 0}
+
+.wg-ticket {margin-top:15px;padding:10px 0}
+.wg-ticket button {height:22px;font-size:11px}
+.wg-ticket p {margin:6px 3px;font-size:11px}
+.wg-ticket strong {font-size:clamp(11px,3.45vw,14px)}
+.wg-board {margin-top:9px;padding:7px}
+.wg-colors button,.wg-size button {height:32px}
+.wg-numbers {margin:10px 0;padding:8px 1%;row-gap:4px}
+.wg-numbers button {width:88%}
+.wg-actions button {min-height:31px}
+.wg-size {margin-top:9px}
+
+#root .wg nav[aria-label="WinGo round duration"] button[aria-pressed="true"] {
+  position: relative;
+  background: #142560;
+  color: white;
+  box-shadow: inset 0 0 0 3px #ffdf68;
+}
+#root .wg nav[aria-label="WinGo round duration"] button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 5px;
+  height: 10px;
+  border: solid #ffdf68;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}

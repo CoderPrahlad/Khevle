@@ -1,0 +1,228 @@
+/* KHELV CLUB - Modern Records Design */
+
+.dash-page:has(> .dash-heading h1) .surface:has(.dash-table) {
+  background: linear-gradient(145deg, #192b49, #111d34);
+  border: 1px solid rgba(139, 163, 224, .18);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 12px 35px #050a1826;
+}
+
+.dash-page .surface:has(.dash-table) .dash-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.dash-page .surface:has(.dash-table) .dash-tools input,
+.dash-page .surface:has(.dash-table) .dash-tools select {
+  min-height: 43px;
+  padding: 10px 14px;
+  background: #0c1931;
+  color: #eaf0ff;
+  border: 1px solid #40547c;
+  border-radius: 10px;
+  outline: none;
+  color-scheme: dark;
+  font-size: 13px;
+}
+
+.dash-page .surface:has(.dash-table) input:focus,
+.dash-page .surface:has(.dash-table) select:focus {
+  border-color: #9385ff;
+  box-shadow: 0 0 0 3px #9385ff20;
+}
+
+.dash-page .surface:has(.dash-table) button {
+  min-height: 36px;
+  padding: 9px 14px;
+  border: 1px solid #667bd34d;
+  border-radius: 9px;
+  background: linear-gradient(110deg, #4269c9, #6653c7);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.dash-page .surface:has(.dash-table) button:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+
+.dash-page .surface:has(.dash-table) button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.dash-page .surface:has(.dash-table) button.danger {
+  background: #6e293c;
+  border-color: #e96d8650;
+  color: #ffd1da;
+}
+
+/* TABLE */
+
+.dash-page .dash-table {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #8197cc29;
+  border-radius: 13px;
+  background: #0e1a30;
+  scrollbar-width: thin;
+  scrollbar-color: #4c5f91 transparent;
+}
+
+.dash-page .dash-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+
+.dash-page .dash-table thead {
+  background: #223453;
+}
+
+.dash-page .dash-table th {
+  padding: 15px 17px;
+  color: #aebfe1;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dash-page .dash-table td {
+  padding: 16px 17px;
+  color: #dbe5fc;
+  border-bottom: 1px solid #8197cc20;
+  vertical-align: middle;
+}
+
+.dash-page .dash-table tbody tr:nth-child(even) {
+  background: #ffffff03;
+}
+
+.dash-page .dash-table tbody tr:hover {
+  background: #6687cf12;
+}
+
+.dash-page .dash-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.dash-page .dash-table td small {
+  color: #91a5c9;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* STATUS */
+
+.dash-page .wd-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 30px;
+  background: #627ba625;
+  color: #b9c9e9;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.dash-page .wd-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.dash-page .wd-status.pending {
+  background: #eab54a19;
+  color: #ffcc73;
+}
+
+.dash-page .wd-status.approved,
+.dash-page .wd-status.completed,
+.dash-page .wd-status.paid {
+  background: #30d5a31b;
+  color: #6ce5bb;
+}
+
+.dash-page .wd-status.rejected,
+.dash-page .wd-status.failed {
+  background: #ef647d1b;
+  color: #ff96aa;
+}
+
+.dash-page .wd-status.processing {
+  background: #628fff20;
+  color: #91b5ff;
+}
+
+/* WITHDRAWAL REVIEW */
+
+.dash-page .wd-review {
+  min-width: 220px;
+  padding: 13px;
+  background: #172640;
+  border: 1px solid #7890c32b;
+  border-radius: 12px;
+}
+
+.dash-page .wd-review input,
+.dash-page .wd-review select,
+.dash-page .wd-review textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  margin-bottom: 9px;
+  border: 1px solid #41557d;
+  border-radius: 8px;
+  background: #0b1930;
+  color: #e9efff;
+  font-size: 12px;
+  outline: none;
+  color-scheme: dark;
+}
+
+.dash-page .wd-review textarea {
+  min-height: 65px;
+  resize: vertical;
+}
+
+.dash-page .wd-review button {
+  margin: 3px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 768px) {
+  .dash-page .surface:has(.dash-table) {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .dash-page .dash-table table {
+    min-width: 680px;
+  }
+
+  .dash-page .dash-table th,
+  .dash-page .dash-table td {
+    padding: 12px;
+  }
+
+  .dash-page .surface:has(.dash-table) .dash-tools input,
+  .dash-page .surface:has(.dash-table) .dash-tools select {
+    flex: 1;
+    min-width: 120px;
+  }
+}

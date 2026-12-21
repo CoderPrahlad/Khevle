@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.render
+.env.production
+dist/
+*.log
+uploads/
+
+.khelv-backup-*/

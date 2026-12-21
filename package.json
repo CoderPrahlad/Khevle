@@ -1,0 +1,11 @@
+{
+  "name": "khelv-club",
+  "private": true,
+  "engines": { "node": ">=22.12 <25" },
+  "scripts": {
+    "build": "npm --prefix frontend run build && npm --prefix admin run build && node backend/scripts/compressAssets.js",
+    "build:deploy": "npm --prefix backend ci --omit=dev --include=optional && npm --prefix frontend ci --include=dev && npm --prefix admin ci --include=dev && npm run build",
+    "start": "npm --prefix backend start -- --web",
+    "test:web": "node --test backend/web.test.js"
+  }
+}

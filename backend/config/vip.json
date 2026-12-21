@@ -1,0 +1,37 @@
+[
+  {
+    "id": 0,
+    "exp": 0,
+    "level": 0,
+    "monthly": 0,
+    "rebateBps": 0
+  },
+  {
+    "id": 1,
+    "exp": 1000,
+    "level": 69,
+    "monthly": 29,
+    "rebateBps": 0
+  },
+  {
+    "id": 2,
+    "exp": 10000,
+    "level": 180,
+    "monthly": 90,
+    "rebateBps": 0
+  },
+  {
+    "id": 3,
+    "exp": 100000,
+    "level": 690,
+    "monthly": 290,
+    "rebateBps": 0
+  },
+  {
+    "id": 4,
+    "exp": 800000,
+    "level": 1890,
+    "monthly": 890,
+    "rebateBps": 10
+  }
+]

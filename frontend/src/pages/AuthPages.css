@@ -1,0 +1,228 @@
+.khelv-logout-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 24px;
+  backdrop-filter: blur(5px);
+}
+
+.khelv-logout-modal {
+  width: 100%;
+  max-width: 320px;
+  background: #20283c;
+  border: 1px solid #333d55;
+  border-radius: 18px;
+  padding: 30px 24px;
+  text-align: center;
+  color: white;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  animation: khelvLogoutShow 0.22s ease-out;
+}
+
+@keyframes khelvLogoutShow {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.khelv-logout-icon {
+  width: 75px;
+  height: 75px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: rgba(244, 73, 87, 0.13);
+  color: #f34d59;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 35px;
+}
+
+.khelv-logout-icon svg {
+  width: 36px;
+  height: 36px;
+}
+
+.khelv-logout-modal h2 {
+  margin: 0 0 12px;
+  font-size: 23px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.khelv-logout-modal p {
+  color: #b5bdcf;
+  font-size: 15px;
+  margin: 0 0 30px;
+  line-height: 1.6;
+}
+
+.khelv-logout-confirm,
+.khelv-logout-cancel {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 25px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.khelv-logout-confirm {
+  border: none;
+  color: white;
+  background: linear-gradient(
+    90deg,
+    #ef454d,
+    #b4427e,
+    #6052c7
+  );
+  margin-bottom: 15px;
+}
+
+.khelv-logout-cancel {
+  background: transparent;
+  border: 1px solid #e65a70;
+  color: #f16a7d;
+}
+
+.khelv-logout-confirm:not(:disabled):active,
+.khelv-logout-cancel:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.khelv-logout-confirm:disabled,
+.khelv-logout-cancel:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+
+@media (max-width:480px) {
+  .khelv-logout-modal {max-width:300px;padding:24px 20px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .khelv-logout-modal {animation:none}
+}
+
+/* Both forms fit the available height, with normal scrolling for errors and keyboards. */
+.auth-screen {
+  --card:var(--club-panel,#1d2262);
+  --paint:linear-gradient(108deg,#ed2925,#1976e7);
+  --unit:clamp(6px,1dvh,8.65px);
+  --field:clamp(42px,6.8dvh,52px);
+  --gap:calc(4.4 * var(--unit));
+  min-height:100dvh;
+  background:var(--club-background,#13132e);
+  color:white;
+  font:16px/1.25 Arial,sans-serif;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+[data-club-theme] .auth-screen {--paint:linear-gradient(108deg,#e52b34,var(--club-accent,#1976e7))}
+.auth-top {
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  height:clamp(44px,6.8dvh,52px);background:var(--card);padding:0 3%;
+}
+.auth-back {display:flex;align-items:center;width:44px;height:100%;font-size:34px;line-height:1;padding-left:5px}
+.auth-brand img {max-width:130px;max-height:36px}
+.auth-brand>div {font-size:14px}
+.auth-lang {display:flex;align-items:center;justify-self:end;gap:5px;font-size:16px}
+.auth-lang {position:relative;min-height:40px}
+.auth-lang select {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.auth-lang:focus-within {outline:2px solid #91cfff}
+.auth-lang option {color:#14152e;background:white}
+.auth-actions,.auth-agreement {flex-wrap:wrap}
+.auth-secondary {text-align:center;flex-wrap:wrap}
+html:not([lang="en"]) .auth-screen :is(.auth-primary,.auth-secondary) {letter-spacing:0}
+html:not([lang="en"]) .auth-screen .auth-tab {font-size:14px}
+html:not([lang="en"]) .club-nav-links span {font-size:clamp(9px,2.8vw,11px);white-space:normal;line-height:1.2}
+.auth-intro {background:var(--paint);min-height:calc(15.5 * var(--unit));padding:calc(1.6 * var(--unit)) 5.6% 10px}
+.auth-intro h1 {font-weight:700;font-size:18px;margin:0 0 calc(1.5 * var(--unit))}
+.auth-intro p {font-size:13px;line-height:1.25;margin:0}
+.auth-body {padding:0 5.6% 12px}
+.auth-tabs,.khelv-register-tab {display:flex;border-bottom:1px solid #373b78;margin-bottom:var(--gap)}
+.auth-tab,.khelv-register-tab {
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;
+  height:calc(10 * var(--unit));font-size:16px;color:#dbe9ff;
+}
+.auth-tab.active,.khelv-register-tab {color:#639dff;border-bottom:2px solid;margin-bottom:-1px}
+.auth-tab svg,.khelv-register-tab svg {width:25px;height:25px}
+.auth-field {margin-bottom:var(--gap)}
+.auth-field label {display:flex;align-items:center;gap:9px;margin-bottom:calc(2 * var(--unit));font-size:17px}
+.auth-field label svg {width:23px;height:23px;color:#639dff}
+.auth-phone {display:flex;gap:8px}
+.auth-input,.auth-prefix {background:var(--card);border:0;border-radius:12px;min-width:0;height:var(--field);font-size:16px}
+.auth-prefix {display:grid;place-items:center;flex:0 0 21%;color:#78a7eb}
+.auth-input {width:100%;padding:0 14px;color:white}
+.auth-input::placeholder {color:#a5afd4;font-size:13px}
+.auth-input:focus-visible {outline:2px solid #619fff}
+.auth-password {position:relative}
+.auth-password input {padding-right:46px}
+.auth-eye {position:absolute;right:1px;top:0;display:grid;place-items:center;width:44px;height:100%;color:#bbc8e2}
+.auth-eye svg {width:21px;height:21px}
+.auth-actions,.auth-check,.auth-agreement {display:flex;align-items:center;gap:7px;font-size:clamp(12px,3.2vw,13px)}
+.auth-actions {justify-content:space-between;margin:calc(-1 * var(--unit)) 0 var(--gap)}
+.auth-actions a,.khelv-privacy-text {color:#74acff}
+.auth-screen input[type=checkbox] {appearance:none;flex:none;width:20px;height:20px;border:1px solid #619ffd;border-radius:50%;cursor:pointer}
+.auth-screen input[type=checkbox]:checked {background:#619ffd}
+.auth-screen input[type=checkbox]:checked::after {content:"";display:block;width:11px;height:6px;border:solid white;border-width:0 0 2px 2px;transform:translate(4px,5px) rotate(-45deg)}
+.auth-primary,.auth-secondary {
+  display:flex;align-items:center;justify-content:center;width:87%;min-height:clamp(42px,6.2dvh,49px);
+  margin:0 auto;border-radius:32px;font-size:20px;font-weight:bold;letter-spacing:2px;
+}
+.auth-primary {background:var(--paint);margin-bottom:calc(3 * var(--unit))}
+.auth-primary:disabled {opacity:.6}
+.auth-secondary {border:1px solid #619ffd;color:#619ffd}
+.auth-error {margin:10px 0;color:#ffadb1;font-size:13px;overflow-wrap:anywhere}
+
+.khelv-register {--gap:calc(1.8 * var(--unit));--field:clamp(40px,6.25dvh,52px)}
+.khelv-register .auth-intro {min-height:calc(10.5 * var(--unit))}
+.khelv-register .auth-intro h1 {margin-bottom:5px}
+.khelv-register-tab {height:calc(7.5 * var(--unit));margin-bottom:var(--gap)}
+.khelv-register .auth-field label {font-size:16px;margin-bottom:calc(.85 * var(--unit))}
+.khelv-register .auth-input::placeholder {font-size:14px}
+.khelv-register .auth-intro h1 {font-size:20px}
+.khelv-register .auth-field label svg {width:20px;height:20px}
+.auth-agreement {margin-bottom:var(--gap)}
+.khelv-register .auth-primary {margin-bottom:var(--gap)}
+.khelv-register .auth-secondary {gap:7px;letter-spacing:0;font-size:14px;font-weight:400}
+.khelv-register .auth-secondary span {color:white}
+@media(max-height:680px) {
+  .khelv-register {--gap:8px}
+  .khelv-register-tab {flex-direction:row;justify-content:center;gap:6px;height:37px}
+  .khelv-register .auth-intro {padding-block:6px}
+  .khelv-register .auth-field label {margin-bottom:4px}
+}
+@media(max-height:620px) {
+  .khelv-login {--gap:17px}
+  .khelv-login .auth-intro {min-height:76px;padding-block:7px}
+  .khelv-login .auth-intro h1 {margin-bottom:5px}
+  .khelv-login .auth-tabs {height:50px}
+  .khelv-login .auth-tab {height:50px}
+  .khelv-register {--gap:6px}
+  .khelv-register .auth-intro p {font-size:12px}
+  .auth-body {padding-bottom:4px}
+}
+
+@media (min-height: 681px) {
+  .khelv-register {
+    --gap: calc(2.05 * var(--unit));
+    --field: clamp(44px, 6.6dvh, 55px);
+  }
+  .khelv-register-tab {height: calc(7.9 * var(--unit))}
+  .khelv-register :is(.auth-primary, .auth-secondary) {
+    width: 90%;
+    min-height: clamp(44px, 6.5dvh, 52px);
+  }
+}

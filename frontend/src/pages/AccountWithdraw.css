@@ -1,0 +1,67 @@
+.ac-request { font-size:13px; }
+.aw-balance {
+  background:radial-gradient(ellipse 84% 207% at -26% -61%,#ff6f6355 59%,transparent 60%),
+    radial-gradient(ellipse 100% 170% at 5% -18%,transparent 72%,#70457645 73%,#70457645 84%,transparent 85%),
+    linear-gradient(110deg,#dd302b,#874e85 46%,#097af2);
+  border-radius:10px;
+  padding:14px 18px;
+  margin:2px 0 15px;
+  height:clamp(110px,34vw,140px);
+  position:relative;
+}
+.aw-balance div,.aw-balance strong,.ac-request h3 { display:flex; align-items:center; gap:6px; font-weight:bold; }
+.aw-balance div svg { filter:brightness(1.9) hue-rotate(42deg); }
+.aw-balance strong { font-size:clamp(19px,5.8vw,25px); margin-top:10px; }
+.aw-balance button { padding:4px; }
+.aw-balance > span { color:#14173b; position:absolute; right:13px; bottom:5px; letter-spacing:3px; }
+.aw-methods { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+.aw-methods button,.aw-add,.aw-details {
+  background:var(--ac-panel); border-radius:5px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:82px; gap:10px; font-weight:bold;
+}
+.aw-methods button:first-child { grid-column:1/-1; flex-direction:row; min-height:62px; justify-content:flex-start; padding:10px 14px; text-align:left; font-size:15px; gap:16px; }
+.aw-methods small { font-size:12px; margin-top:4px; font-weight:400; }
+.aw-methods .ah-icon { scale:1.35; }
+.aw-methods button[aria-pressed=true],.aw-submit { background:var(--ah-brand); }
+.aw-add { width:100%; margin-top:12px; min-height:96px; color:#92b4e1; font-weight:400; padding:10px; }
+.aw-add span { display:grid; place-content:center; width:34px; height:34px; border:1px dashed #adbee0; font-size:24px; }
+.aw-info,.ac-request [role=alert] { font-size:12px; color:#ff736f; padding:10px 6px; text-align:center; }
+.aw-form,.aw-notes,.aw-details { padding:13px 10px; background:var(--ac-panel); }
+.aw-form { border-radius:15px 15px 0 0; }
+.aw-amount,.aw-details input {
+  display:flex; gap:22px; align-items:center; padding:0 18px; height:46px;
+  border-radius:24px; background:#13122e; color:#76aaff; font-size:17px;
+}
+.aw-amount input { background:transparent; font-size:16px; min-width:0; flex:1; color:white; }
+.aw-amount input::placeholder { font-size:14px; }
+.aw-amount:focus-within { outline:1px solid #6fa4ff; }
+.aw-amount input::placeholder { color:#88a6cc; }
+.aw-amount:has(+.aw-amount),.aw-amount + .aw-amount { border-radius:7px; margin:8px 0; }
+.aw-line { display:flex; gap:4px; align-items:center; margin:10px 0; font-size:12px; }
+.aw-line b,.aw-line strong { color:#f8ae43; font-weight:400; }
+.aw-line strong { font-size:15px; }
+.aw-line button,.aw-line strong { margin-left:auto; }
+.aw-line button { padding:1px 8px; width:22%; color:#8fbdff; border:1px solid #66a5ff; border-radius:5px; }
+.aw-submit { height:42px; border-radius:23px; width:100%; font-size:15px; margin-top:6px; }
+.ac-request .aw-submit:disabled { background:#c9ccdd; color:#575b78; opacity:1; cursor:default; }
+.aw-receipt { color:#42e6ac; padding-bottom:6px; }
+.aw-notes { border-top:1px solid #2b326d; border-radius:0 0 11px 11px; }
+.aw-notes ul { border:1px solid #394496; border-radius:10px; padding:12px; font-size:13px; line-height:1.6; }
+.aw-notes li { padding:4px 0 4px 16px; position:relative; }
+.aw-notes li::before { content:'◆'; font-size:9px; color:#6ba5ff; position:absolute; left:0; top:7px; }
+.aw-notes b { color:#ff796e; font-weight:400; }
+.aw-notes + h3 { font-size:16px; margin:25px 0 14px; }
+.aw-notes + h3 svg { color:#589bff; }
+.aw-details { align-items:stretch; font-weight:400; margin:12px 0; padding:15px; }
+.aw-details input { width:100%; height:39px; margin-top:5px; border-radius:6px; font-size:16px; color:white; }
+.aw-details > div,.aw-links { display:flex; justify-content:space-between; gap:10px; }
+.aw-details button,.aw-links a { background:var(--ah-light); padding:10px; border-radius:6px; flex:1; text-align:center; }
+.aw-details button[type=submit] { flex:2; background:var(--ah-brand); }
+.aw-links { margin-top:18px; }
+@media (max-width:360px) {
+  .aw-methods button, .aw-notes ul, .aw-line { font-size:11px; }
+  .aw-methods button { min-height:70px; }
+  .aw-amount { gap:10px; }
+  .aw-line {flex-wrap:wrap}
+}

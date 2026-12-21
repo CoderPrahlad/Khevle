@@ -1,0 +1,26 @@
+﻿.draw-page {padding:12px 0 24px;font-size:13px}
+.draw-wallet,.draw-box {background:linear-gradient(145deg,#242e72,#191e50);border:1px solid #354289;padding:12px;border-radius:16px;margin-bottom:12px}
+.draw-wallet {text-align:center;background:linear-gradient(120deg,#6048ba,#173d9a);line-height:1.8}
+.draw-page button {flex:1;min-height:40px;border-radius:10px;background:#364da2;font-weight:700}
+.draw-page button[aria-pressed=true],.draw-page .submit {background:linear-gradient(115deg,#c62652,#405ae3);box-shadow:inset 0 0 0 2px #ffde77}
+.draw-page .submit {width:100%;margin-top:14px;min-height:48px}
+.draw-page .submit:disabled {background:#283679;box-shadow:none}
+.draw-page summary {cursor:pointer;color:#a7deff}
+.draw-page legend {font-weight:bold;padding:8px 0}
+.draw-page fieldset {min-width:0}
+.draw-page .Green {background:#008262}
+.draw-page .Red {background:#c12b40}
+.draw-page .Violet {background:#8a33bd}
+.draw-stage {margin:12px 0;background:radial-gradient(ellipse,#215dc4,#0b1137);border-radius:12px;padding:10px;text-align:center;overflow:hidden}
+.draw-stage b {background:radial-gradient(circle at 30% 18%,#fff,#9cd5ff 60%,#4472df);border-radius:50%;width:min(12vw,52px);aspect-ratio:1;display:grid;place-items:center;color:#142052;font-size:20px}
+.draw-stage.k3 b {border-radius:10px;background:#e92042;color:white;font-size:34px;line-height:1}
+.track {font-size:36px;transform:scaleX(-1);border-bottom:2px dashed #9bc2ff}
+@media(prefers-reduced-motion:no-preference){.track {animation:race 4s ease-in-out infinite alternate}}
+@keyframes race {from{padding-left:76%}to{padding-right:76%}}
+.draw-open {min-height:60vh;padding:14px;font-size:15px}
+.draw-open i {display:block;background:linear-gradient(120deg,#1d2563,#333e88);height:70px;border-radius:14px;margin-top:14px}
+.draw-open i:nth-child(2){height:96px}
+.draw-open i:last-child{height:205px;opacity:.65}
+.draw-retry {display:flex;justify-content:space-between;align-items:center;background:#37284d;font-size:13px;gap:10px;padding:10px;color:#ffe3e3}
+.draw-retry button {padding:7px 14px;border-radius:10px;background:#456ad6;color:#fff}
+

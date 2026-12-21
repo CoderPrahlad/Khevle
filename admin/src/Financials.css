@@ -1,0 +1,27 @@
+﻿.fin {display:grid;gap:20px;min-width:0;margin:16px 0 24px;font:14px/1.45 Arial,sans-serif;color:#e4e6f6}
+.fin-cards,.fin-charts {display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.fin-charts {grid-template-columns:repeat(2,minmax(0,1fr))}
+.fin .fin-charts article,.fin details {border-radius:10px;box-shadow:0 4px 10px #0002;min-width:0;overflow:hidden}
+.fin-cards article {display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.fin-cards strong {font-size:clamp(17px,1.4vw,23px);overflow-wrap:anywhere;color:#a4ee4a}
+.fin-cards button,.fin-cards a {background:none;border:0;color:#a4ee4a;cursor:pointer;font:inherit;font-size:13px;padding:0;text-decoration:none;margin-top:auto}
+.fin-cards :is(button,a):hover {text-decoration:underline}
+.fin-top article {border-left:3px solid var(--tone)}
+.fin-top span {text-transform:uppercase;letter-spacing:.04em;font-size:12px;font-weight:600}
+.fin-top span,.fin-top button {color:var(--tone)}
+.fin-top strong {color:white}
+.fin-charts article {display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding-bottom:14px;gap:12px}
+.fin-charts h3 {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0;width:100%;padding:12px 16px;font-size:14px}
+.fin-charts h3 b {background:#6268dc;color:white;padding:3px 7px;border-radius:6px;font-size:12px}
+.fin-charts strong {font-size:17px}
+.fin-plot {width:98%;max-height:240px;fill:#c1c6df;font:11px Arial,sans-serif}
+.fin-plot g[tabindex] {cursor:pointer}
+.fin-ring {border-radius:50%;width:30%;max-width:160px;aspect-ratio:1;mask:radial-gradient(circle,transparent 39%,black 40%)}
+.fin-key {display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:center;font-size:13px;text-transform:capitalize}
+.fin details {padding:14px;overflow:auto;scroll-margin-top:100px}
+.fin summary {cursor:pointer}
+.fin table {width:100%;white-space:nowrap;text-align:right}
+.fin td,.fin th {padding:8px}
+@media(max-width:1150px){.fin-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:970px){.fin-charts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px){.fin-cards{gap:8px}.fin-cards article{padding:10px;font-size:12px}.fin-cards strong{font-size:15px}}

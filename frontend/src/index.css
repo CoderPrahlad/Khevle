@@ -1,0 +1,56 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  background: #070817;
+  color: #fff;
+  font-family: Inter, Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.club-shell,.member,.member-modal {--blue:var(--club-panel,#1d2262);--brand:linear-gradient(112deg,#eb2e25,#8a4b7b 46%,var(--club-accent,#1275ef))}
+#root .member {background:var(--club-background,#13132d)}
+#root .club-shell {background-color:var(--club-background,#0d1029)}
+#root .club-panel {background:linear-gradient(135deg,var(--club-panel,#212865),#151a46)}
+#root .club-panel h2 {background:var(--brand)}
+#root .club-tag {position:absolute;right:4px;top:5px;background:#130c35bb;color:#ffde75;border-radius:7px;font:bold 9px/1.7 Arial;padding:0 5px}
+
+
+/* Published user palette. Keep game outcomes and payment statuses distinct. */
+html[data-club-theme] {
+  --site-bg:var(--club-background,#13132d);
+  --site-card:var(--club-panel,#1d2262);
+  --site-action:var(--club-accent,#1275ef);
+}
+html[data-club-theme] body {background:color-mix(in srgb,var(--site-bg),black 45%)}
+[data-club-theme] #root .club-shell {background:radial-gradient(ellipse at top,var(--site-card),transparent 550px),var(--site-bg)}
+[data-club-theme] #root .club-panel {background:var(--site-card)}
+[data-club-theme] #root :is(.club-shell,.member,.member-modal) {
+  --brand:linear-gradient(110deg,color-mix(in srgb,var(--site-action),black 32%),var(--site-action));
+}
+[data-club-theme] #root :is(.club-strip button[aria-current],.member-primary) {
+  background:linear-gradient(110deg,color-mix(in srgb,var(--site-action),black 32%),var(--site-action));
+}
+[data-club-theme] #root :is(.ac-page,.wg,.mr) {
+  --ac-panel:var(--site-card);
+  --panel:var(--site-card);
+  --purple:var(--site-action);
+  --wallet-paint:linear-gradient(110deg,color-mix(in srgb,var(--site-action),black 32%),var(--site-action));
+  background:var(--site-bg);
+}
+[data-club-theme] #root :is(.wallet-recent button,.wg-board,.mr header) {
+  background:var(--site-card);
+}
+[data-club-theme] #root .wg nav button[aria-pressed=true] {
+  background:var(--site-action);
+}
+
+@keyframes announcement-scroll { to { transform: translateX(-100%); } }
+
+.club-pending {display:inline-block;width:1em;height:1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.12em;animation:club-loading .75s linear infinite}
+@keyframes club-loading {to {transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.club-pending{animation:none}}

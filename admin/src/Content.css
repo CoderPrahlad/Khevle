@@ -1,0 +1,15 @@
+﻿.content-admin {margin-block:14px;padding:16px;background:linear-gradient(130deg,#222b69,#181d49);border-radius:14px}
+.content-admin button {width:auto;margin:3px;padding:8px 13px;font-size:14px}
+.content-admin>strong {margin-right:12px}
+.content-admin button:disabled {opacity:.65}
+.content-tabs {margin:10px -4px 0}
+.content-tabs button {background:#161a41}
+.content-tabs [aria-pressed=true] {background:#345bdc}
+.content-list {max-height:340px;overflow:auto;margin-top:10px}
+.content-list>div {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 3px;border-bottom:1px solid #373e83;overflow-wrap:anywhere;font-size:14px}
+.content-list small {display:block;margin-top:5px;color:#bbcbff;font-size:13px}
+.content-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:12px;margin-block:16px}
+.content-fields label {font-size:14px;text-transform:capitalize}
+.content-fields select,.content-fields textarea,.content-fields input {color-scheme:dark;background:#101431;color:white;border:1px solid #5869bc;border-radius:9px;padding:10px;width:100%;box-sizing:border-box;margin-top:6px;font:inherit}
+.content-fields input[type=checkbox] {display:block;width:25px;height:25px}
+.content-admin [role=status] {color:#ffe395}
