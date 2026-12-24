@@ -87,6 +87,8 @@ export function Profile({state,page,locked,logout}){
       if(body.photo?.size)body.image=await encodeUpload(body.photo);
       delete body.photo;
       if(password&&body.password!==body.confirm)throw Error('Passwords must match.');
+      const code=e.target.elements.changeCode;
+      if(code)code.value='';
       await api(password?'/profile/password':'/profile',{method:'PUT',body:JSON.stringify(body)});
       if(password)return logout();
       say('Profile saved.');state.reload();
@@ -115,6 +117,10 @@ export function Profile({state,page,locked,logout}){
         <label>Email or viewer ID<input required type={locked?'text':'email'} name="email" defaultValue={data.email}/></label>
         <label>Mobile number<input type="tel" name="mobile" defaultValue={data.mobile||''}/></label>
       </>}
+      {!locked&&<label>Admin change code{!password&&' (required to change email)'}
+        <input type="password" inputMode="numeric" autoComplete="off" name="changeCode"
+          pattern="[0-9]{4}" maxLength={4} required={password} placeholder="4-digit code"/>
+      </label>}
       <button type="submit">{busy?'Saving…':password?'Change password':'Save profile'}</button>
     </fieldset></form>}
     <p role="status">{message}</p>

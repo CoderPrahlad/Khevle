@@ -301,7 +301,7 @@ function Members({owner,readOnly,can,records,report,focus}){
           <td>{u.viewer_id ? <>&mdash;</> : u.mobile}</td>
           <td>{u.viewer_id ? <strong style={{color:'#63ddff',whiteSpace:'nowrap'}}>{u.mobile}</strong> : <>&mdash;</>}</td>
         </>}<td>{u.status}</td>
-        <td style={{whiteSpace:"normal",overflowWrap:"anywhere",maxWidth:320}}>{u.usdt&&<><strong>{u.usdt} USDT · TRC20</strong><small>To {u.address}</small>{!readOnly&&can("records.review")&&<Receipt id={u.id}/>}<br/>TxID </>}{records?u.utr:date(u.created_at)}{records&&<><small>{date(u.created_at)}</small>{u.reviewed_at&&<small>Reviewed · {date(u.reviewed_at)}</small>}</>}</td>
+        <td style={{whiteSpace:"normal",overflowWrap:"anywhere",maxWidth:320}}>{u.usdt&&<><strong>{u.usdt} USDT · TRC20</strong><small>To {u.address}</small>{can("records.review")&&<Receipt id={u.id}/>}<br/>TxID </>}{records?u.utr:date(u.created_at)}{records&&<><small>{date(u.created_at)}</small>{u.reviewed_at&&<small>Reviewed · {date(u.reviewed_at)}</small>}</>}</td>
         <td>{records?(!report&&u.status==='pending'&&can('records.review')?['approve','reject'].map(a=><button key={a} disabled={busy||readOnly}
           onClick={()=>act('/deposits/'+u.id,'PATCH',{action:a},a==='approve'?null:a+' '+money(u.amount)+' for '+u.public_id+'?')}>{a}</button>):'—'):
           <><button onClick={()=>open(u.id)}>Profile</button>
@@ -350,12 +350,12 @@ function WithdrawalReview({readOnly,row,refresh}){
   return <div className="wd-review">
     <details>
       <summary>Payment details</summary>
-      <p>{readOnly?'Sensitive details hidden':row.mobile || 'No mobile number'}</p>
-      <p>{readOnly?row.method:row.method==='usdt'?<strong style={{overflowWrap:'anywhere'}}>{row.usdt_amount} USDT · TRC20<br/>{row.trc20_address}</strong>:row.method==='upi'?row.upi_id:[row.account_holder,row.account_number,row.ifsc_code].filter(Boolean).join(' · ')}</p>
+      <p>{row.mobile || 'No mobile number'}</p>
+      <p>{row.method==='usdt'?<strong style={{overflowWrap:'anywhere'}}>{row.usdt_amount} USDT · TRC20<br/>{row.trc20_address}</strong>:row.method==='upi'?row.upi_id:[row.account_holder,row.account_number,row.ifsc_code].filter(Boolean).join(' · ')}</p>
       <p>Debit ID · {row.txn_id||'No debit'}</p>
     </details>
     <span>Payment reference · {row.payment_reference||'—'}</span>
-    {actions?<form onSubmit={submit} onKeyDown={e=>{if(e.key==='Enter' && e.target.tagName==='INPUT')e.preventDefault();}}>
+    {actions&&!readOnly?<form onSubmit={submit} onKeyDown={e=>{if(e.key==='Enter' && e.target.tagName==='INPUT')e.preventDefault();}}>
       <input disabled={readOnly} aria-label="Payment reference" name="reference" placeholder={row.method==="usdt"?"TRC20 payout TxID":"Payment reference (optional)"} maxLength={100} defaultValue={row.payment_reference||''}/>
       <input disabled={readOnly} name="remarks" aria-label="Admin remarks" placeholder="Remarks visible to member" maxLength={255} defaultValue={row.admin_note||''}/>
       <div>{actions.map(action=><button key={action} disabled={busy||readOnly} value={action} type="submit">{verbs[action]}</button>)}</div>
@@ -391,7 +391,7 @@ function Withdrawals({readOnly,manage}){
       {rows.length?<div className="dash-table"><table>
         <thead><tr><th>Request</th><th>Member</th><th>Amount</th><th>Status</th><th>Requested</th><th>{manage?'Payment & review':'Debit ID'}</th></tr></thead>
         <tbody>{rows.map(r=><tr key={r.id}>
-          <td>#{r.id}</td><td>{r.public_id||'Unavailable'}{!readOnly&&manage&&<small>{r.nickname} · ID {r.user_id}</small>}</td>
+          <td>#{r.id}</td><td>{r.public_id||'Unavailable'}{manage&&<small>{r.nickname} · ID {r.user_id}</small>}</td>
           <td>{money(r.amount)}<small>{r.method.toUpperCase()}</small></td>
           <td><span className={'wd-status '+r.status}>{r.status}</span></td>
           <td>{date(r.created_at)}{r.reviewed_at&&<small>Reviewed · {date(r.reviewed_at)}</small>}</td>

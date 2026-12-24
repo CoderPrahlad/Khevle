@@ -394,7 +394,7 @@ router.get('/me', requireAdminAuth, (req, res) => {
 // PERMISSION CHECK
 const can = permission => (req, res, next) => {
   if (
-    req.admin.readOnly ||
+    (req.admin.readOnly && ['GET', 'HEAD'].includes(req.method)) ||
     req.permissions.includes('*') ||
     req.permissions.includes(permission)
   ) {
@@ -669,7 +669,7 @@ router.use(
 // MANUAL UPI DEPOSIT APPROVAL
 
 // Keep records separate from payment review.
-// Do not expose bank details or ledger notes.
+// Details require an explicit review request and an authorized role.
 router.get(
   '/withdrawals',
   requireAdminAuth,
@@ -746,6 +746,7 @@ router.get(
     const manage =
       req.query.manage === '1' &&
       (
+        req.admin.readOnly ||
         req.permissions.includes('*') ||
         req.permissions.includes('withdrawals.manage')
       );

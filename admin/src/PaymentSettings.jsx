@@ -567,12 +567,8 @@ function UsdtSettings({ readOnly, onAddressChange }) {
           <input
             id="ps-usdt-address"
             className="ps-input"
-            value={readOnly ? '' : address ?? ''}
-            placeholder={
-              readOnly
-                ? 'Hidden in viewer mode'
-                : 'Enter TRC20 wallet address'
-            }
+            value={address ?? ''}
+            placeholder={'Enter TRC20 wallet address'}
             maxLength={34}
             autoComplete="off"
             disabled={
@@ -842,16 +838,8 @@ export default function PaymentSettings({ readOnly = false }) {
                           <input
                             id={'ps-' + key}
                             className="ps-input"
-                            value={
-                              readOnly
-                                ? ''
-                                : form[key]
-                            }
-                            placeholder={
-                              readOnly
-                                ? 'Hidden in viewer mode'
-                                : placeholder
-                            }
+                            value={form[key]}
+                            placeholder={placeholder}
                             maxLength={150}
                             onChange={e =>
                               changeField(key, e.target.value)
@@ -886,16 +874,8 @@ export default function PaymentSettings({ readOnly = false }) {
                           <input
                             id={'ps-' + key}
                             className="ps-input"
-                            value={
-                              readOnly
-                                ? ''
-                                : form[key]
-                            }
-                            placeholder={
-                              readOnly
-                                ? 'Hidden in viewer mode'
-                                : placeholder
-                            }
+                            value={form[key]}
+                            placeholder={placeholder}
                             maxLength={
                               key === 'ifsc_code'
                                 ? 20
@@ -980,7 +960,7 @@ export default function PaymentSettings({ readOnly = false }) {
             </div>
 
             <div className="ps-qr-box">
-              {!readOnly && qr ? (
+              {qr ? (
                 <div className="ps-qr-inner">
                   <strong>Scan to Pay</strong>
                   <img
@@ -991,14 +971,12 @@ export default function PaymentSettings({ readOnly = false }) {
               ) : (
                 <div className="ps-qr-empty">
                   <div>{icons.qr}</div>
-                  {readOnly
-                    ? 'QR preview is hidden in viewer mode.'
-                    : 'No QR code available. Configure your UPI details and save.'}
+                  No QR code available.
                 </div>
               )}
             </div>
 
-            {!readOnly && form.upi_id && (
+            {form.upi_id && (
               <div className="ps-upi">
                 {form.upi_id}
               </div>

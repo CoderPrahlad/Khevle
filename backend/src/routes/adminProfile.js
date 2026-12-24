@@ -24,8 +24,21 @@ router.delete('/sessions/:id',wrap(async(req,res)=>{
   });
   res.json({ok:true});
 }));
-router.put('/',wrap(async(req,res)=>{
-  const {name,email,mobile,image}=validate(Joi.object({
+const changeLimit=require('express-rate-limit')({
+  windowMs:15*60*1000,max:5,skipSuccessfulRequests:true,
+  keyGenerator:req=>String(req.admin.id),
+  message:{error:'Too many failed attempts. Try again in 15 minutes.'}
+});
+function checkCode(code){
+  const expected=process.env.ADMIN_CHANGE_CODE;
+  if(!/^\d{4}$/.test(expected||''))reject(503,'Admin change code is not configured.');
+  if(typeof code!=='string'||!/^\d{4}$/.test(code)||
+    !require('node:crypto').timingSafeEqual(Buffer.from(code),Buffer.from(expected)))
+    reject(403,'Enter the correct admin change code.');
+}
+router.put('/',changeLimit,wrap(async(req,res)=>{
+  const {name,email,mobile,image,changeCode}=validate(Joi.object({
+    changeCode:Joi.string().max(4).allow(''),
     name:Joi.string().trim().min(2).max(100).required(),
     email:Joi.string().trim().lowercase().email({tlds:{allow:false}}).max(190).required(),
     mobile:Joi.string().pattern(/^\+?[0-9]{7,15}$/).allow(''),
@@ -41,6 +54,8 @@ router.put('/',wrap(async(req,res)=>{
   }
   const id=req.admin.id;
   await transaction(async db=>{
+    const [[row]]=await db.query('SELECT email FROM admins WHERE id=? FOR UPDATE',[id]);
+    if(email!==row.email)checkCode(changeCode);
     await db.query('UPDATE admins SET name=?,email=? WHERE id=?',[name,email,id]);
     await db.query(`INSERT INTO admin_profiles(admin_id,mobile,photo) VALUES(?,?,?)
       ON DUPLICATE KEY UPDATE mobile=?,photo=COALESCE(?,photo)`,[id,mobile||null,photo,mobile||null,photo]);
@@ -48,11 +63,13 @@ router.put('/',wrap(async(req,res)=>{
   });
   res.json({ok:true});
 }));
-router.put('/password',require('express-rate-limit')({windowMs:60000,max:5}),wrap(async(req,res)=>{
-  const {current,password}=validate(Joi.object({
+router.put('/password',changeLimit,wrap(async(req,res)=>{
+  const {current,password,changeCode}=validate(Joi.object({
+    changeCode:Joi.string().max(4).required(),
     current:Joi.string().max(256).required(),password:Joi.string().min(12).max(64).required(),
     confirm:Joi.string().valid(Joi.ref('password')).required().messages({'any.only':'Passwords must match.'})
   }),req.body);
+  checkCode(changeCode);
   if(Buffer.byteLength(password)>72 || current===password)reject(400,'Choose a different password of at most 72 bytes.');
   const id=req.admin.id;
   await transaction(async db=>{

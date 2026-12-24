@@ -87,10 +87,6 @@ module.exports = function paymentSettingsRouter(
   // Get payment settings
   router.get('/', safe(async (req, res) => {
     const row = await getSettings();
-    if (req.admin.readOnly) {
-      return res.json({settings:row && {bank_name:row.bank_name,is_enabled:Boolean(row.is_enabled),
-        updated_at:row.updated_at,account_number:row.account_number?'•••• '+row.account_number.slice(-4):'',upi_id:row.upi_id?'Configured':''}});
-    }
 
     res.json({
       settings: await formatSettings(row)
