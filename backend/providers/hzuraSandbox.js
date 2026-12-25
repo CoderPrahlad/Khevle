@@ -104,6 +104,7 @@ module.exports=function sandbox(can,env=process.env,send=fetch){
     }
     const result=await request('/games/'+encodeURIComponent(game.id)+'/launch',{
       player_id:'sandbox-'+req.admin.id,currency:'INR',mode:'demo',
+      ...(env.RENDER_EXTERNAL_URL?{return_url:new URL('/?hzura=demo',env.RENDER_EXTERNAL_URL).href}:{}),
       device:req.body.device==='mobile'?'mobile':'desktop'
     });
     const url=new URL(result.url);

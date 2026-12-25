@@ -6,7 +6,7 @@ const sandbox=require('./providers/hzuraSandbox');
 
 test('sandbox only launches listed demos for the same authorized admin',async t=>{
   const calls=[];
-  const env={HZURA_SANDBOX_API_KEY:'hz_int_'+require('node:crypto').randomUUID()};
+  const env={RENDER_EXTERNAL_URL:'https://club.example',HZURA_SANDBOX_API_KEY:'hz_int_'+require('node:crypto').randomUUID()};
   const game={provider_id:'JILI',name:'Test',id:'slot-1',demo_support:true};
   let admin={id:7};
   const app=express();
@@ -45,7 +45,7 @@ test('sandbox only launches listed demos for the same authorized admin',async t=
   assert.equal(calls.length,3);
   assert.equal(calls[2].url,'https://api-int.hzura.com/api/v1/casino/games/slot-1/launch');
   assert.equal(calls[2].options.headers.Authorization,'Bearer '+env.HZURA_SANDBOX_API_KEY);
-  assert.deepEqual(JSON.parse(calls[2].options.body),{player_id:'sandbox-7',currency:'INR',device:'desktop',mode:'demo'});
+  assert.deepEqual(JSON.parse(calls[2].options.body),{player_id:'sandbox-7',currency:'INR',device:'desktop',mode:'demo',return_url:'https://club.example/?hzura=demo'});
   assert.equal((await get('/stop',{})).status,200);
   assert.equal((await get('/launch',body)).status,409);
   assert.equal(calls.length,3);

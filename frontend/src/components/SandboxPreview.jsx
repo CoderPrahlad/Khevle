@@ -2,10 +2,10 @@ import {useState} from 'react';
 import {sections} from '../data/games';
 
 // Never use the player API client or fall through to a cash launch in preview.
-async function sandbox(path,body){
+async function sandbox(path,body,signal){
   const token=sessionStorage.getItem('khelv-admin');
   const response=await fetch('/api/admin/studio/hzura-sandbox/'+path,{
-    method:body?'POST':'GET',redirect:'error',signal:AbortSignal.timeout(15000),
+    method:body?'POST':'GET',redirect:'error',signal:signal||AbortSignal.timeout(15000),
     headers:{'X-Admin-Panel':'1','Content-Type':'application/json',
       ...(token?{Authorization:'Bearer '+token}:{})},
     body:body?JSON.stringify(body):undefined
@@ -16,6 +16,10 @@ async function sandbox(path,body){
   return result;
 }
 
+export async function activeDemo(id,signal){
+  if(!sections.some(section=>section.games.some(g=>g.id===id&&g.provider)))return false;
+  return (await sandbox('status',null,AbortSignal.any([signal,AbortSignal.timeout(3000)]))).active;
+}
 const normalize=value=>String(value).toLowerCase().replace(/[^a-z0-9]/g,'');
 export default function SandboxPreview({game}){
   const [busy,setBusy]=useState(false);
@@ -27,8 +31,8 @@ export default function SandboxPreview({game}){
     setBusy(true);
     setError('');
     try{
-      const status=await sandbox('status');
-      if(!status.active)throw Error('Start the sandbox in API Integrations first.');
+      let status=await sandbox('status');
+      if(!status.active)status=await sandbox('start',{});
       const match=status.providers.find(p=>[p.id,p.name].some(v=>normalize(v)===provider));
       if(!match)throw Error(item.provider+' is not enabled for this sandbox.');
       const query=new URLSearchParams({provider:match.id,search:item.title});

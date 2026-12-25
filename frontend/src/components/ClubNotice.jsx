@@ -6,7 +6,7 @@ import useAuthStore from '../store/authStore';
 import {Art,useSite} from './Site';
 import {noticeArt} from '../../../shared/noticeArt.mjs';
 import HomeImage from './HomeImage';
-import SandboxPreview from './SandboxPreview';
+import SandboxPreview,{activeDemo} from './SandboxPreview';
 
 export const lotteryIds = new Set(['wingo','k3','5d','trx','moto']);
 
@@ -16,7 +16,7 @@ function GameNotice({game,onClose}) {
   const viewer=useAuthStore(s=>s.user?.demo);
   const [status,setStatus]=useState('loading');
   const [entryInfo,setEntryInfo]=useState(null);
-  const preview=new URLSearchParams(window.location.search).get('hzura')==='demo';
+  const preview=status==='demo'||new URLSearchParams(window.location.search).get('hzura')==='demo';
   const dialog=useRef(null);
   useEffect(()=>{
     if(!preview && status!=='login' && status!=='deposit')return;
@@ -42,6 +42,11 @@ function GameNotice({game,onClose}) {
         const entry=data.categories.flatMap(c=>c.games).find(g=>g.slug===game.id);
         if(signal.aborted)return;
         setEntryInfo(entry);
+        if(!entry?.launchable&&!entry?.depositPrompt&&!viewer&&!lotteryIds.has(game.id)){
+          const demo=await activeDemo(game.id,signal).catch(()=>false);
+          if(signal.aborted)return;
+          if(demo)return setStatus('demo');
+        }
         if(!entry?.launchable)return setStatus(entry?.depositPrompt&&!lotteryIds.has(game.id)&&!viewer?'deposit':'unavailable');
         if(viewer)return setStatus('unavailable');
         if(!token)return setStatus('login');
