@@ -24,7 +24,7 @@ const normalize=value=>String(value).toLowerCase().replace(/[^a-z0-9]/g,'');
 export default function SandboxPreview({game}){
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
-  const item=sections.flatMap(section=>section.games).find(g=>g.id===game.id);
+  const item=game.providerId?game:sections.flatMap(section=>section.games).find(g=>g.id===game.id);
   const provider=normalize(item?.provider);
   if(!item?.provider||!provider)return <p>No HZURA demo mapped for this game.</p>;
   async function play(){
@@ -33,11 +33,11 @@ export default function SandboxPreview({game}){
     try{
       let status=await sandbox('status');
       if(!status.active)status=await sandbox('start',{});
-      const match=status.providers.find(p=>[p.id,p.name].some(v=>normalize(v)===provider));
+      const match=status.providers.find(p=>item.providerId?p.id===item.providerId:[p.id,p.name].some(v=>normalize(v)===provider));
       if(!match)throw Error(item.provider+' is not enabled for this sandbox.');
-      const query=new URLSearchParams({provider:match.id,search:item.title});
+      const query=new URLSearchParams({provider:match.id,search:item.title.slice(0,100)});
       const {games}=await sandbox('games?'+query);
-      const matches=games.filter(g=>g.ticket&&normalize(g.name)===normalize(item.title));
+      const matches=games.filter(g=>g.ticket&&(item.providerId?g.id===item.id:normalize(g.name)===normalize(item.title)));
       if(matches.length!==1)throw Error('No unique playable demo found. Check the provider catalogue in API Integrations.');
       const {url}=await sandbox('launch',{ticket:matches[0].ticket,device:matchMedia('(pointer: coarse)').matches?'mobile':'desktop'});
       if(new URL(url).protocol!=='https:')throw Error('Invalid demo link.');

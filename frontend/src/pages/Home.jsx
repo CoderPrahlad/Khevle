@@ -13,6 +13,7 @@ import BannerSlider from '../components/BannerSlider.jsx';
 import AnnouncementBar from '../components/AnnouncementBar.jsx';
 import CategoryStrip from '../components/CategoryStrip.jsx';
 import SectionPanel from '../components/SectionPanel.jsx';
+import HzuraGames from '../components/HzuraGames.jsx';
 import {Loading,useRemote} from '../components/Member';
 import { sections } from '../data/games.js';
 import './Home.css';
@@ -89,7 +90,7 @@ export default function Home() {
       {preview ? <button className="club-retry" onClick={catalogue.reload}>Offline preview · Retry connection</button> : <Loading state={catalogue}/>}
       {categories.length>0 && <BannerSlider art={bannerArt} categories={categories} banners={banners.data?.banners||[]}/>}
       <AnnouncementBar announcements={alerts.data?.announcements || []}/>
-      {categories.length>0 && <CategoryStrip categories={categories}/>}
+      {categories.length>0 && <CategoryStrip categories={[...categories,{id:'hzura',title:'HZURA',image:'/images/categories/original.webp'}]}/>}
       {categories.map(section => <Fragment key={section.id}>
         <SectionPanel onLottery={openLottery} section={section} onNotice={game=>show({game})}/>
         {section.id===featureAfter && kraken && <button className="kraken-feature" type="button"
@@ -107,6 +108,7 @@ export default function Home() {
         </button>}
       </Fragment>)}
       {catalogue.data && categories.length===0 && <p className="p-5">No games available right now.</p>}
+      <HzuraGames/>
       <Leaderboard/>
       <FloatingButtons/>
       {notice&&<ClubNotice game={notice.game} onClose={()=>show(null)}/>}

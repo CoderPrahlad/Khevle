@@ -8,6 +8,7 @@ const {arcade} = require('../../database/arcade');
 
 // async error se server crash na ho
 router.get('/android.apk',require('./apk').download);
+router.use('/hzura',require('../../providers/hzuraCatalogue')());
 router.use(require('./studio').publicRouter);
 const safe = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 

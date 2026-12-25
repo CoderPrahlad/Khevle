@@ -26,7 +26,9 @@ if (process.env.RENDER === 'true') app.set('trust proxy', 1);
 
 app.disable('x-powered-by');
 
-app.use(helmet());
+app.use(helmet({contentSecurityPolicy:{directives:{
+  'img-src':["'self'",'data:','https://hzura.com','https://*.hzura.com']
+}}}));
 
 app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store');
