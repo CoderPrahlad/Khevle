@@ -54,50 +54,19 @@ function Personal({rows,game}) {
   </table>;
 }
 
-function Chart({history,game,seconds,page}) {
-  const [position,setPosition]=useState(0);
-  const dice=game==='k3';
-  const numbers=Array.from({length:dice?16:10},(_,i)=>dice?i+3:i);
-  const values=history.map(({result})=>game==='5d'?result[position]:sum(result));
-  const stats=numbers.map(n=>{
-    let frequency=0,run=0,max=0;
-    for(const value of values){
-      run=value===n?run+1:0;
-      if(run) frequency++;
-      max=Math.max(max,run);
-    }
-    const misses=values.length-frequency;
-    return [frequency?values.indexOf(n):values.length, Math.floor(misses/(frequency+1)), frequency, max];
-  });
-  const start=(page-1)*10;
-  const rows=history.slice(start,start+10);
-  const center=n=>(numbers.indexOf(n)+0.5)*100/numbers.length+'%';
-  return <div className="draw-trend">
-    {game==='5d' && <div className="trend-positions">{Array.from('ABCDE',(name,i)=>
-      <button key={name} aria-pressed={position===i} onClick={()=>setPosition(i)}>{name}</button>)}</div>}
-    <div className={dice?'trend-board dice-board':'trend-board'} style={{'--columns':numbers.length}}>
-      <div className="trend-title"><span>Period</span><span>{dice?'Sum':'Number'}</span></div>
-      <div className="trend-info"><span>Statistic</span><span>(last {history.length} Periods)</span></div>
-      <div className="trend-stat"><span>{dice?'Winning Sums':'Winning Numbers'}</span>
-        {numbers.map(n=><span key={n} className="trend-ring">{n}</span>)}</div>
-      {['Missing','Avg missing','Frequency','Max consecutive'].map((label,i)=>
-        <div className="trend-stat" key={label}><span>{label}</span>
-          {stats.map((stat,j)=><span key={j}>{stat[i]}</span>)}</div>)}
-      <div className="trend-rounds">
-        {rows.map(({closes_at},i)=>{
-          const value=values[start+i];
-          const big=value>=(dice?11:5);
-          return <div className="trend-row" key={closes_at}>
-            <Period ms={closes_at} game={game} seconds={seconds}/>
-            <div className="trend-track">
-              {i+1<rows.length && <svg aria-hidden="true"><line x1={center(value)} y1="0" x2={center(values[start+i+1])} y2="100%" stroke="#ef2929"/></svg>}
-              {numbers.map(n=><span key={n} className={'trend-ring'+(value===n?' hit '+numberColors(n)[0]:'')}>{n}</span>)}
-            </div>
-            <b className={'trend-ring '+(big?'big':'small')}>{big?'B':'S'}</b>
-          </div>;
-        })}
-      </div>
-    </div>
+function Chart({history,game}) {
+  const counts={};
+  for (const {result} of history) {
+    const n=sum(result);
+    counts[n]=(counts[n] || 0)+1;
+  }
+  const totals=game==='k3'?Array.from({length:16},(_,i)=>i+3):Object.keys(counts);
+  return <div className="history-chart">
+    <h3>Result frequency · Last {history.length} rounds</h3>
+    {totals.map(n=><div key={n}>
+      <span>{n}</span><meter min={0} max={history.length} value={counts[n] || 0} aria-label={'Total '+n}/>
+      <b>{counts[n] || 0}</b>
+    </div>)}
   </div>;
 }
 
@@ -106,7 +75,7 @@ export default function LotteryHistory({game,seconds,history,mine,total,practice
   const [page,setPage]=useState(1);
   const [older,setOlder]=useState(null);
   const personal=tab==='My history';
-  const count=personal?mine.length:tab==='Chart'?history.length:Math.min(500,total);
+  const count=personal?mine.length:Math.min(500,total);
   const pages=Math.max(1,Math.ceil(count/10));
   const latest=history[0]?.closes_at;
   const request=tab==='Game history' && page>1 ? game+'-'+seconds+'-'+page+'-'+latest : null;
@@ -131,12 +100,12 @@ export default function LotteryHistory({game,seconds,history,mine,total,practice
     {loading ? <p>Loading results…</p>
       : request && older.error ? <p role="alert">Could not load this page. Try again.</p>
       : !rows?.length ? <p>{personal?'No predictions yet':'Waiting for the first result'}</p>
-      : tab==='Chart' ? <Chart history={history} game={game} seconds={seconds} page={Math.min(page,pages)}/>
+      : tab==='Chart' ? <Chart history={history} game={game}/>
       : personal ? <Personal rows={rows} game={game}/> : <Results game={game} rows={rows}/>}
-    <div className="history-pager">
+    {tab!=='Chart' && <div className="history-pager">
       <button aria-label="Previous page" disabled={page===1} onClick={()=>setPage(page-1)}>‹</button>
       <span aria-live="polite">{page}/{pages}</span>
       <button aria-label="Next page" disabled={page>=pages || loading} onClick={()=>setPage(page+1)}>›</button>
-    </div>
+    </div>}
   </section>;
 }

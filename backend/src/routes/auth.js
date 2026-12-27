@@ -22,7 +22,7 @@ const puzzle = require('../../services/puzzle');
 const limits = require('../../services/requestLimits');
 router.get('/puzzle',limits.puzzle,async (req,res,next)=>{
   const {action,previous} = req.query;
-  if (action !== 'register') return res.sendStatus(400);
+  if (!['login','register'].includes(action)) return res.sendStatus(400);
   try {
     res.set('Cache-Control','no-store').json(await puzzle.generate(action,previous));
   } catch (err) { next(err); }
@@ -218,7 +218,7 @@ router.post('/register', registrationLimiter, puzzle.check('register'), safe(asy
 }));
 
 // LOGIN
-router.post('/login', loginLimiter, safe(async (req, res) => {
+router.post('/login', loginLimiter, puzzle.check('login'), safe(async (req, res) => {
   const schema = Joi.object({
     phone: Joi.string()
       .trim()

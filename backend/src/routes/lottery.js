@@ -171,7 +171,7 @@ player.get('/practice/:game',safe(async(req,res)=>{
   room.end=enabled&&!scheduled?closes_at:null;
   practiceRooms.set(key,room);
   const offset=(page-1)*PAGE_SIZE;
-  const pageSize=page===1?100:PAGE_SIZE;
+  const pageSize=page===1?(game==="moto"?100:30):PAGE_SIZE;
   const history=scheduled
     ? await resultPage(game,seconds,page,pageSize)
     : {rows:room.history.slice(offset,offset+pageSize),total:room.history.length};
@@ -656,7 +656,7 @@ player.get('/:game', safe(async (req, res) => {
 
   const [_, history, [mine], [[walletRow]]] = await Promise.all([
     ensureCurrent(closes_at),
-    resultPage(game, seconds, 1, 100),
+    resultPage(game, seconds, 1, game === "moto" ? 100 : 30),
     pool.query(
       `SELECT
          p.id, p.submitted_at, p.closes_at,

@@ -47,7 +47,7 @@ test('Member sign-up, branding and linked viewer',async t=>{
   await new Promise(resolve=>server.once('listening',resolve));
   const base='http://127.0.0.1:'+server.address().port+'/api';
   async function call(path,token,body,status=200,method=body?'POST':'GET'){
-    if (path==='/auth/register') {
+    if (path==='/auth/login' || path==='/auth/register') {
       body={...body,puzzle:{id:require('./services/puzzle').issue(path.slice(6),200),x:200}};
     }
     const response=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});

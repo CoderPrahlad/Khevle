@@ -226,25 +226,3 @@ html:not([lang="en"]) .club-nav-links span {font-size:clamp(9px,2.8vw,11px);whit
     min-height: clamp(44px, 6.5dvh, 52px);
   }
 }
-
-.login-loading {
-  position:fixed;
-  inset:0;
-  z-index:100000;
-  display:grid;
-  place-items:center;
-  background:rgba(0,0,0,.7);
-  touch-action:none;
-}
-.login-loading svg {
-  width:38px;
-  height:38px;
-  stroke:#ff8017;
-  stroke-width:2;
-  stroke-linecap:round;
-  animation:login-spin 1s steps(12) infinite;
-}
-@keyframes login-spin {to {transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce) {
-  .login-loading svg {animation:none}
-}
