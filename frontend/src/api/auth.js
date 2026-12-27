@@ -3,8 +3,8 @@ import client from './client';
 export const register = (phone, password, referral_code = '', puzzle) =>
   client.post('/auth/register', { phone, password, referral_code, puzzle });
 
-export const login = (phone, password, puzzle) =>
-  client.post('/auth/login', { phone, password, puzzle });
+export const login = (phone, password) =>
+  client.post('/auth/login', { phone, password });
 
 export const refreshToken = (refreshToken) =>
   client.post('/auth/refresh', { refreshToken });
